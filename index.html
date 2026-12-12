@@ -107,6 +107,12 @@ main{max-width:760px;margin:0 auto;padding:16px 16px 100px;display:grid;gap:16px
 .say{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;margin-top:14px}
 .ava{width:44px;height:44px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font-family:var(--display);font-size:20px;color:#fff;text-shadow:1px 1px 0 var(--ink);box-shadow:2px 2px 0 var(--ink);background:var(--av,#555);flex:none}
 .ava.sm{width:32px;height:32px;font-size:15px;border-width:2px;box-shadow:none}
+.ava.lg{width:64px;height:64px}
+.ava.face{overflow:hidden;background:var(--av)}
+.ava.face svg{width:112%;height:112%;display:block;margin:-6% 0 0 -6%}
+.ava.sm.face svg *{animation:none!important}
+#sayAva{width:56px;height:56px;font-size:24px}
+.crewcard .faces .ava.sm{width:28px;height:28px}
 .bubble{background:var(--panel);color:var(--ink);border:3px solid var(--ink);border-radius:18px;padding:10px 14px;font-weight:700;position:relative;box-shadow:3px 3px 0 var(--ink)}
 .bubble::before{content:"";position:absolute;left:-14px;top:14px;border:8px solid transparent;border-right-color:var(--ink);border-left:0}
 .bubble::after{content:"";position:absolute;left:-9px;top:16px;border:6px solid transparent;border-right-color:var(--panel);border-left:0}
@@ -207,7 +213,7 @@ main{max-width:760px;margin:0 auto;padding:16px 16px 100px;display:grid;gap:16px
 .cup:active{transform:translate(2px,2px);box-shadow:none}
 
 /* Mentor roster */
-.mentor{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;padding:12px;border:2px solid var(--rule);border-radius:12px}
+.mentor{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:12px;border:2px solid var(--rule);border-radius:12px}
 .mentor .mn{font-family:var(--display);font-size:22px;letter-spacing:.03em;line-height:1}
 .mentor .mr{font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
 .mentor ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
@@ -772,6 +778,33 @@ const CREWS={
         pump:["Turn the music up! Let's goooo!","Shake it out! You've got this!"]}
     }}
 };
+const MENTOR_AV={
+  luffy:{skin:'#f0c39a',hair:'#17120f',hairStyle:'short',eyes:'#17120f',look:'grin',outfit:'vest',outfitColor:'#e63329',extras:['strawhat','scar']},
+  zoro:{skin:'#e9b98a',hair:'#2e8b57',hairStyle:'buzz',eyes:'#17120f',look:'determined',outfit:'gi',outfitColor:'#1f6b3a',extras:['bandana','earrings']},
+  sanji:{skin:'#f5d2b0',hair:'#f4e3a1',hairStyle:'short',eyes:'#1e4fd8',look:'smirk',outfit:'uniform',outfitColor:'#17120f',extras:[]},
+  robin:{skin:'#f1cfae',hair:'#17120f',hairStyle:'long',eyes:'#6ec6ff',look:'calm',outfit:'tank',outfitColor:'#5a3e85',extras:[]},
+  chopper:{skin:'#d9a06b',hair:'#6b4226',hairStyle:'messy',eyes:'#17120f',look:'smile',outfit:'hoodie',outfitColor:'#ff8fab',extras:['blush']},
+  nami:{skin:'#f5d2b0',hair:'#ff8c1a',hairStyle:'long',eyes:'#8b5a2b',look:'smirk',outfit:'tank',outfitColor:'#1e4fd8',extras:[]},
+  franky:{skin:'#e9b98a',hair:'#36b3e6',hairStyle:'spiky',eyes:'#17120f',look:'grin',outfit:'vest',outfitColor:'#f27d26',extras:['glasses']},
+  usopp:{skin:'#c98a5a',hair:'#17120f',hairStyle:'messy',eyes:'#17120f',look:'determined',outfit:'hoodie',outfitColor:'#8a5a2b',extras:['glasses']},
+  brook:{skin:'#f2ecd8',hair:'#17120f',hairStyle:'messy',eyes:'#17120f',look:'grin',outfit:'uniform',outfitColor:'#17120f',extras:[]},
+  jinbe:{skin:'#2a6f97',hair:'#17120f',hairStyle:'short',eyes:'#17120f',look:'calm',outfit:'gi',outfitColor:'#c9a227',extras:[]},
+  deku:{skin:'#f5d2b0',hair:'#2f7f3f',hairStyle:'messy',eyes:'#2f7f3f',look:'determined',outfit:'hoodie',outfitColor:'#2f7f3f',extras:['freckles']},
+  allmight:{skin:'#f0c39a',hair:'#f4c542',hairStyle:'spiky',eyes:'#1e4fd8',look:'grin',outfit:'uniform',outfitColor:'#1e4fd8',extras:[]},
+  bakugo:{skin:'#f5d2b0',hair:'#e2b04a',hairStyle:'spiky',eyes:'#c8352b',look:'angry',outfit:'tank',outfitColor:'#17120f',extras:[]},
+  kirishima:{skin:'#e9b98a',hair:'#d8352b',hairStyle:'spiky',eyes:'#c8352b',look:'grin',outfit:'tank',outfitColor:'#17120f',extras:[]},
+  momo:{skin:'#f5d2b0',hair:'#17120f',hairStyle:'ponytail',eyes:'#17120f',look:'calm',outfit:'tank',outfitColor:'#b3112e',extras:[]},
+  iida:{skin:'#f1cfae',hair:'#2b3a8c',hairStyle:'short',eyes:'#2b3a8c',look:'determined',outfit:'uniform',outfitColor:'#4a5a5a',extras:['glasses']},
+  tokoyami:{skin:'#17120f',hair:'#17120f',hairStyle:'messy',eyes:'#c8352b',look:'calm',outfit:'hoodie',outfitColor:'#17120f',extras:[]},
+  mic:{skin:'#f5d2b0',hair:'#f4e3a1',hairStyle:'spiky',eyes:'#2f7f3f',look:'grin',outfit:'uniform',outfitColor:'#17120f',extras:['glasses']},
+  uraraka:{skin:'#f5d2b0',hair:'#6b4226',hairStyle:'bob',eyes:'#6b4226',look:'smile',outfit:'hoodie',outfitColor:'#f4a0b5',extras:['blush']},
+  recovery:{skin:'#f1cfae',hair:'#dfe6ee',hairStyle:'bob',eyes:'#17120f',look:'calm',outfit:'hoodie',outfitColor:'#d98aa6',extras:['glasses']},
+  tsuyu:{skin:'#f1cfae',hair:'#2e8b57',hairStyle:'long',eyes:'#17120f',look:'calm',outfit:'gi',outfitColor:'#4fa36b',extras:[]},
+  todoroki:{skin:'#f5d2b0',hair:'#dfe6ee',hair2:'#c8352b',hairStyle:'short',eyes:'#6ec6ff',look:'calm',outfit:'uniform',outfitColor:'#4a5a5a',extras:['scar']},
+  aizawa:{skin:'#e9b98a',hair:'#17120f',hairStyle:'long',eyes:'#17120f',look:'calm',outfit:'uniform',outfitColor:'#17120f',extras:[]},
+  mina:{skin:'#e86ab2',hair:'#e86ab2',hairStyle:'messy',eyes:'#f4c542',look:'grin',outfit:'tank',outfitColor:'#17120f',extras:['blush']}
+};
+Object.values(CREWS).forEach(c=>Object.entries(c.mentors).forEach(([k,m])=>{m.key=k;m.av=MENTOR_AV[k];}));
 const SUGGEST=[
   {name:'50 push-ups',cat:'strength',target:50,unit:'reps',xp:25},
   {name:'Read 20 minutes',cat:'study',target:20,unit:'min',xp:20},
@@ -1014,6 +1047,8 @@ function render(){
   renderBanner();renderDate();renderQuests();renderToday();renderTrain();renderPlan();renderCrew();renderWeek();
 }
 function ava(who,col,cls){return '<div class="ava '+(cls||'')+'" style="--av:'+esc(col)+'" aria-hidden="true">'+esc(who.slice(0,1))+'</div>';}
+function mentorAva(m,cls){if(!m||!m.av)return ava(m?m.name:'?',m?m.col:'#555',cls);return '<div class="ava face '+(cls||'')+'" style="--av:'+esc(m.col)+'" title="'+esc(m.name)+'">'+avatarSVG(m.av,1,m.col,{raw:true,portrait:true,label:m.name})+'</div>';}
+function mentorByName(name){return Object.values(crew().mentors).find(m=>m.name===name);}
 function renderBanner(){
   const c=crew(),p=S.profile,xp=p.xp||0,l=level(xp),lo=xpForLevel(l),hi=xpForLevel(l+1);
   const actNow=currentAct();if(p.avatar&&(renderBanner.key!==actNow+'|'+l+'|'+JSON.stringify(p.avatar)+c.c1)){$('emblem').innerHTML=avatarSVG(p.avatar,l,c.c1,{act:actNow});renderBanner.key=actNow+'|'+l+'|'+JSON.stringify(p.avatar)+c.c1;}if(!p.avatar)$('emblem').textContent=c.emblem;$('actTag').textContent=ACTS[actNow]==='Idle'?'':ACTS[actNow];$('heroName').textContent=rookieName();
@@ -1023,7 +1058,7 @@ function renderBanner(){
   const d=day(),on=[!!d.awards.workout,!!d.awards.protein,!!d.awards.all,!!d.awards.quests,!!d.awards.legend];
   $('feats').innerHTML=c.feats.map((nm,i)=>'<span class="pu'+(on[i]?' on':'')+'">'+esc(nm)+'</span>').join('');
   const m=crewMessage();
-  $('sayAva').textContent=m.who.slice(0,1);$('sayAva').style.setProperty('--av',m.col);$('sayFrom').textContent=m.who;$('sayMsg').textContent=m.line;
+  const mm=mentorByName(m.who);if(renderBanner.sayKey!==m.who+crew().short){$('sayAva').innerHTML=mm&&mm.av?avatarSVG(mm.av,1,mm.col,{raw:true,portrait:true,label:mm.name}):'';if(!(mm&&mm.av))$('sayAva').textContent=m.who.slice(0,1);renderBanner.sayKey=m.who+crew().short;}$('sayAva').style.setProperty('--av',m.col);$('sayFrom').textContent=m.who;$('sayMsg').textContent=m.line;
 }
 function renderDate(){
   const dt=S.ui.date,td=todayStr();
@@ -1040,7 +1075,7 @@ function renderQuests(){
     let meta=esc(m.name)+(st>1?' · '+st+' day streak':''),prog='';
     if(q.target>0){meta+=' · <span class="num">'+fmtK(v)+' / '+fmtK(q.target)+' '+esc(q.unit)+'</span>';prog='<div class="qbar"><i style="width:'+Math.min(100,v/q.target*100)+'%"></i></div>';}
     const act=q.target>0&&!isDone?'<button class="btn small" data-qadd="'+q.id+'" data-step="'+questStep(q)+'">+'+fmtK(questStep(q))+'</button>':'';
-    return '<div class="quest'+(isDone?' done':'')+'">'+(isDone?'<span class="stampdone'+(S.ui.justDone===q.id?' anim':'')+'">Done</span>':'')+ava(m.name,m.col,'sm')+'<div><div class="qn">'+esc(q.name)+'</div><div class="qm">'+meta+'</div>'+prog+'</div><div class="qa">'+act+'<button class="check" data-qtoggle="'+q.id+'" aria-pressed="'+isDone+'" aria-label="'+(isDone?'Undo ':'Complete ')+esc(q.name)+'">✓</button></div></div>';
+    return '<div class="quest'+(isDone?' done':'')+'">'+(isDone?'<span class="stampdone'+(S.ui.justDone===q.id?' anim':'')+'">Done</span>':'')+mentorAva(m,'sm')+'<div><div class="qn">'+esc(q.name)+'</div><div class="qm">'+meta+'</div>'+prog+'</div><div class="qa">'+act+'<button class="check" data-qtoggle="'+q.id+'" aria-pressed="'+isDone+'" aria-label="'+(isDone?'Undo ':'Complete ')+esc(q.name)+'">✓</button></div></div>';
   }).join('');
 }
 function ring(label,val,tgt,unit){
@@ -1096,7 +1131,7 @@ function renderCrew(){
     const mine=qs.filter(q=>mentorForQuest(q,todayStr())===m);
     const covers=m.cats.length?'<div class="muted" style="font-size:12px;font-weight:700;margin-top:2px">Coaches '+esc(m.cats.map(k=>CATS[k].toLowerCase()).join(', '))+'</div>':'<div class="muted" style="font-size:12px;font-weight:700;margin-top:2px">Hype and level-ups</div>';
     const items=mine.length?'<ul>'+mine.map(q=>'<li><span>'+esc(q.name)+(q.target>0?' <span class="muted num">'+fmtK(q.target)+' '+esc(q.unit)+'</span>':'')+'</span><span class="st">'+(liveStreak(q)?liveStreak(q)+'d streak · ':'')+(q.xp||20)+' XP <button class="x" data-del-quest="'+q.id+'" aria-label="Remove quest '+esc(q.name)+'">×</button></span></li>').join('')+'</ul>':'';
-    return '<div class="mentor">'+ava(m.name,m.col,'')+'<div><div class="mn">'+esc(m.name)+'</div><div class="mr">'+esc(m.role)+'</div>'+covers+items+'</div></div>';
+    return '<div class="mentor">'+mentorAva(m,'lg')+'<div><div class="mn">'+esc(m.name)+'</div><div class="mr">'+esc(m.role)+'</div>'+covers+items+'</div></div>';
   }).join('');
 }
 function renderWeek(){
@@ -1311,8 +1346,9 @@ const ACTS={idle:'Idle',lift:'Lifting',run:'Running',read:'Reading',speak:'Japan
 const ACT_FOR={strength:'lift',general:'run',study:'read',language:'speak',habit:'chore',nutrition:'eat',health:'rest'};
 const ACT_MOOD={lift:'determined',run:'determined',read:'calm',speak:'talk',chore:'smile',eat:'talk',rest:'happy',cheer:'grin',sad:'sad'};
 function avatarSVG(a,level,accent,opts){
-  a=normalizeAvatar(a);level=level||1;accent=accent||'#e63329';opts=opts||{};
-  const act=ACTS[opts.act]?opts.act:'idle',mood=opts.mood||ACT_MOOD[act]||a.look;
+  opts=opts||{};a=opts.raw?Object.assign({extras:[]},a):normalizeAvatar(a);level=level||1;accent=accent||'#e63329';
+  const portrait=!!opts.portrait;if(portrait)level=1;
+  const act=portrait?'idle':(ACTS[opts.act]?opts.act:'idle'),mood=opts.mood||ACT_MOOD[act]||a.look;
   const sk=a.skin,hc=a.hair,ex=new Set(a.extras),id='g'+Math.random().toString(36).slice(2,7);
   const mix=(c,pct,w)=>'color-mix(in srgb,'+c+' '+pct+'%,'+w+')';
   const ln=mix(sk,35,'#3a1f16'),skSh=mix(sk,74,'#a0523a'),skHi=mix(sk,80,'#fff');
@@ -1331,12 +1367,13 @@ function avatarSVG(a,level,accent,opts){
     +'<radialGradient id="'+id+'bg" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="'+mix(accent,28,'#fff8e8')+'"/><stop offset=".7" stop-color="'+mix(accent,55,'#1a0f0c')+'"/><stop offset="1" stop-color="'+mix(accent,30,'#000')+'"/></radialGradient>'
     +'<radialGradient id="'+id+'m" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff6c2"/><stop offset=".5" stop-color="#f4c542"/><stop offset="1" stop-color="#9a7414"/></radialGradient>'
     +'<linearGradient id="'+id+'s" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="'+hcSh+'" stop-opacity="0"/><stop offset="1" stop-color="'+hcSh+'" stop-opacity=".55"/></linearGradient>'
-    +'<filter id="'+id+'b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="10"/></filter>';
+    +'<filter id="'+id+'b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="10"/></filter>'
+    +'<clipPath id="'+id+'cl"><rect x="100" y="-20" width="120" height="300"/></clipPath>';
   // Backdrop card
   const rays=Array.from({length:18},(_,i)=>{const t=i/18*Math.PI*2;return '<line x1="100" y1="120" x2="'+(100+Math.cos(t)*200).toFixed(1)+'" y2="'+(120+Math.sin(t)*200).toFixed(1)+'" stroke="#fff" stroke-width="'+(i%3?2:6)+'"/>';}).join('');
-  let backdrop='<rect x="-20" y="-20" width="240" height="300" fill="url(#'+id+'bg)"/><g class="av-rays" opacity=".14">'+rays+'</g>';
+  let backdrop='<rect x="-20" y="-20" width="240" height="300" fill="url(#'+id+'bg)"/>'+(portrait?'':'<g class="av-rays" opacity=".14">'+rays+'</g>');
   if(act==='run')backdrop+='<g class="av-speed" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"><line x1="10" y1="120" x2="50" y2="120"/><line x1="0" y1="150" x2="44" y2="150"/><line x1="14" y1="180" x2="56" y2="180"/><line x1="150" y1="130" x2="196" y2="130"/><line x1="160" y1="170" x2="200" y2="170"/></g>';
-  if(level>=3||act==='cheer'){const star=(x,y,r,d)=>'<path d="M'+x+' '+(y-r)+' Q'+x+' '+y+' '+(x+r)+' '+y+' Q'+x+' '+y+' '+x+' '+(y+r)+' Q'+x+' '+y+' '+(x-r)+' '+y+' Q'+x+' '+y+' '+x+' '+(y-r)+' Z" fill="#fff" style="animation-delay:'+d+'s"/>';backdrop+='<g class="av-spark" opacity=".9">'+star(26,46,6,0)+star(176,60,5,.6)+star(18,160,4,1.2)+star(184,150,6,1.8)+star(60,18,4,.9)+star(150,22,4.5,1.5)+'</g>';}
+  if(!portrait&&(level>=3||act==='cheer')){const star=(x,y,r,d)=>'<path d="M'+x+' '+(y-r)+' Q'+x+' '+y+' '+(x+r)+' '+y+' Q'+x+' '+y+' '+x+' '+(y+r)+' Q'+x+' '+y+' '+(x-r)+' '+y+' Q'+x+' '+y+' '+x+' '+(y-r)+' Z" fill="#fff" style="animation-delay:'+d+'s"/>';backdrop+='<g class="av-spark" opacity=".9">'+star(26,46,6,0)+star(176,60,5,.6)+star(18,160,4,1.2)+star(184,150,6,1.8)+star(60,18,4,.9)+star(150,22,4.5,1.5)+'</g>';}
   let aura='';
   if(level>=3)aura+='<circle cx="100" cy="130" r="96" fill="'+accent+'" opacity="'+Math.min(.6,.18+level*.03)+'" filter="url(#'+id+'b)"/>';
   if(level>=6){const z=[[14,70,32,92,18,100,36,120],[186,66,168,88,182,96,164,116],[30,190,20,208,36,216,24,234],[170,190,180,208,164,216,176,234]];aura+=z.slice(0,level>=10?4:2).map(pt=>'<polyline points="'+pt.join(' ')+'" fill="none" stroke="'+accent+'" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><polyline points="'+pt.join(' ')+'" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>').join('');}
@@ -1364,6 +1401,7 @@ function avatarSVG(a,level,accent,opts){
   else{const d=bangs(TIPS[H],CAP[H]);hairF+='<path d="'+d+'" '+HF+'/><path d="'+d+'" fill="url(#'+id+'s)"/>';
     hairF+='<path d="M60 64 Q100 36 140 64 Q100 52 60 64 Z" fill="'+hcHi+'" opacity=".55"/><path d="M70 74 L76 62 L80 76 Z M118 72 L124 60 L128 74 Z" fill="'+hcHi+'" opacity=".6"/>';}
   hairF+='<path d="M154 100 C158 66 146 40 126 30" fill="none" stroke="'+acc2+'" stroke-width="3" stroke-linecap="round" opacity=".45"/>';
+  if(a.hair2){const h2=a.hair2,h2Ln=mix(h2,55,'#2b1a14');const sw=t=>t.split('fill="url(#'+id+'hg)"').join('fill="'+h2+'"').split('stroke="'+hcLn+'"').join('stroke="'+h2Ln+'"').split('fill="'+hcHi+'"').join('fill="'+mix(h2,45,'#fff')+'"');hairB+='<g clip-path="url(#'+id+'cl)">'+sw(hairB)+'</g>';hairF+='<g clip-path="url(#'+id+'cl)">'+sw(hairF)+'</g>';}
   if(ex.has('ahoge'))hairF+='<path d="M100 '+(CAP[H]||24)+' C106 4 124 0 116 14 C112 10 106 16 103 '+((CAP[H]||24)+2)+' Z" '+HF+'/>';
   // ---- Face ----
   let face='';
@@ -1452,7 +1490,7 @@ function avatarSVG(a,level,accent,opts){
   if(act==='rest')fx='<g class="av-zz" fill="'+acc2+'" font-family="Bangers,Impact,sans-serif" font-size="22"><text x="150" y="60">～</text><text x="166" y="42" font-size="16">♪</text></g>';
   if(act==='sad')fx='<g class="av-cloud"><path d="M60 22 C60 10 76 6 82 14 C88 2 108 4 108 16 C120 14 126 28 114 32 L62 32 C52 32 52 22 60 22 Z" fill="#cfd6df" stroke="#2b1a14" stroke-width="2.2"/><g class="av-rain" stroke="#6ec6ff" stroke-width="2.5" stroke-linecap="round"><line x1="70" y1="38" x2="68" y2="46"/><line x1="86" y1="38" x2="84" y2="46"/><line x1="102" y1="38" x2="100" y2="46"/></g></g>';
   const figure='<g class="av-figure"><g class="av-hairb">'+hairB+'</g>'+legs+'<g class="av-torsoG">'+neck+torso+arm(-1)+'</g><g class="av-head">'+face+lids+'<g class="av-hairf">'+hairF+'</g>'+brows+acc+'</g>'+arm(1)+'</g>';
-  return '<svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Your avatar, '+ACTS[act].toLowerCase()+'" class="av act-'+act+' mood-'+mood+'"><defs>'+defs+'</defs>'+backdrop+aura+'<g class="av-body">'+figure+'</g>'+fx+'</svg>';
+  return '<svg viewBox="'+(portrait?'14 4 172 172':'0 0 200 260')+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+(portrait?esc(opts.label||'Portrait'):'Your avatar, '+ACTS[act].toLowerCase())+'" class="av act-'+act+' mood-'+mood+(portrait?' portrait':'')+'"><defs>'+defs+'</defs>'+backdrop+aura+'<g class="av-body">'+figure+'</g>'+fx+'</svg>';
 }
 function renderAvatarBuilder(){
   if(!avatarDraft)avatarDraft=randomAvatar(pickedCrew);
@@ -1474,7 +1512,7 @@ $('avOpts').addEventListener('click',e=>{
 // ---------- Onboarding ----------
 function renderOnboard(){
   applyCrew(CREWS[pickedCrew]);
-  $('crewPick').innerHTML=Object.entries(CREWS).map(([k,c])=>'<button type="button" class="crewcard" data-crew="'+k+'" aria-pressed="'+(k===pickedCrew)+'" style="--hc1:'+c.c1+';--hc2:'+c.c2+'"><span class="hn">'+esc(c.name)+'</span><span class="hs">'+esc(c.series)+'</span><span class="faces">'+Object.values(c.mentors).map(m=>ava(m.name,m.col,'sm')).join('')+'</span><span class="wm">'+c.emblem+'</span></button>').join('');
+  $('crewPick').innerHTML=Object.entries(CREWS).map(([k,c])=>'<button type="button" class="crewcard" data-crew="'+k+'" aria-pressed="'+(k===pickedCrew)+'" style="--hc1:'+c.c1+';--hc2:'+c.c2+'"><span class="hn">'+esc(c.name)+'</span><span class="hs">'+esc(c.series)+'</span><span class="faces">'+Object.values(c.mentors).map(m=>mentorAva(m,'sm')).join('')+'</span><span class="wm">'+c.emblem+'</span></button>').join('');
   renderAvatarBuilder();
   $('cancelProfile').hidden=!editing;$('saveProfile').textContent=editing?'Save changes':'Start training';
   $('stamp').textContent=editing?'Settings':'Chapter 1';$('extraSettings').hidden=!editing;
