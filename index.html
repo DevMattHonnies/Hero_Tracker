@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hero tracker</title>
+<meta name="claude:search" content="An anime-themed fitness, macro and daily habit tracker where you play a rookie who joins the Straw Hat Pirates or U.A. Class 1-A. Crew members like Luffy, Zoro, Sanji, Robin, Chopper, Deku, Bakugo and Iida assign daily quests such as push-ups, reading or Japanese practice, and cheer you on. Log meals, water, workouts and weight, earn XP, ranks and feats, drawn in a bold manga style with halftone dots and speech bubbles. Also a calorie counter, gym log, habit tracker or shonen RPG progress app.">
+<meta name="theme-color" content="#17120f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hero tracker">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:ital,wght@0,500;0,700;0,900;1,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Manga paper: ink outlines, halftone dots, one crew accent that re-skins the page. Phone-first single column, max 760px. */
+  --paper:#f6f1e6;      /* page background */
+  --panel:#fffdf7;      /* cards */
+  --ink:#17120f;        /* outlines and primary text */
+  --ink-soft:#5b524b;   /* secondary text */
+  --rule:#d9d0c1;       /* faint lines */
+  --accent:#e63329;     /* crew primary */
+  --accent-2:#f4c542;   /* crew secondary */
+  --accent-ink:#ffffff; /* text on accent */
+  --good:#2f9e5b; --warn:#e0a21b; --bad:#d4452c;
+  --display:'Bangers','Impact','Arial Narrow',sans-serif;
+  --body:'Nunito','Segoe UI',system-ui,sans-serif;
+  --dot:rgba(23,18,15,.14);
+  --shadow:4px 4px 0 var(--ink);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#15120f; --panel:#1f1a16; --ink:#f2ebdd; --ink-soft:#b3a797; --rule:#3a322b;
+    --dot:rgba(242,235,221,.12); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#15120f; --panel:#1f1a16; --ink:#f2ebdd; --ink-soft:#b3a797; --rule:#3a322b;
+  --dot:rgba(242,235,221,.12); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:var(--paper);
+  background-image:radial-gradient(var(--dot) 1.2px, transparent 1.3px);
+  background-size:12px 12px;
+  color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{margin:0;text-wrap:balance}
+.display{font-family:var(--display);letter-spacing:.02em;font-weight:400}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--accent-2);outline-offset:2px}
+
+claude-header,.topbar{display:flex;align-items:center;gap:10px;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top));border-bottom:3px solid var(--ink);background:var(--panel);position:sticky;top:0;z-index:5;--claude-color:var(--ink);--claude-background:var(--panel);--claude-radius:6px}
+.logo{font-family:var(--display);font-size:28px;line-height:1;letter-spacing:.03em;color:var(--accent);-webkit-text-stroke:1px var(--ink);text-shadow:2px 2px 0 var(--ink)}
+.logo small{display:block;font-family:var(--body);font-weight:900;font-size:10px;letter-spacing:.2em;color:var(--ink-soft);-webkit-text-stroke:0;text-shadow:none;text-transform:uppercase}
+.spacer{flex:1}
+.sync{font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border:2px solid var(--ink);border-radius:999px;background:var(--panel);color:var(--ink-soft)}
+.sync[data-state="cloud"]{color:var(--good);border-color:var(--good)}
+.iconbtn{border:2px solid var(--ink);background:var(--panel);border-radius:8px;width:38px;height:38px;display:grid;place-items:center;box-shadow:2px 2px 0 var(--ink)}
+.iconbtn:active{transform:translate(2px,2px);box-shadow:none}
+.iconbtn:disabled{opacity:.4;box-shadow:none}
+
+main{max-width:760px;margin:0 auto;padding:16px 16px 100px;display:grid;gap:16px}
+
+.card{background:var(--panel);border:3px solid var(--ink);border-radius:14px;box-shadow:var(--shadow);padding:16px;position:relative}
+.card h2{font-family:var(--display);font-size:26px;letter-spacing:.03em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card h2 .tag{font-family:var(--body);font-size:11px;font-weight:900;letter-spacing:.15em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:3px 8px;border-radius:4px;transform:rotate(-2deg)}
+.muted{color:var(--ink-soft)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stack{display:grid;gap:16px}
+
+/* Banner */
+.banner{overflow:hidden;background:
+  repeating-linear-gradient(115deg, transparent 0 18px, color-mix(in srgb, var(--accent) 18%, transparent) 18px 20px),
+  linear-gradient(135deg, var(--accent) 0 62%, var(--accent-2) 62% 100%);
+  color:var(--accent-ink)}
+.banner::after{content:"";position:absolute;inset:0;background:radial-gradient(rgba(0,0,0,.18) 1.4px, transparent 1.5px);background-size:9px 9px;pointer-events:none;mask-image:linear-gradient(90deg,transparent 40%,#000)}
+.banner > *{position:relative;z-index:1}
+.banner .who{display:flex;gap:14px;align-items:flex-start}
+.emblem{width:72px;height:72px;flex:none;border:3px solid var(--ink);border-radius:50%;background:var(--panel);display:grid;place-items:center;font-family:var(--display);font-size:40px;color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.hero-name{font-family:var(--display);font-size:40px;line-height:.95;letter-spacing:.03em;text-shadow:3px 3px 0 var(--ink);-webkit-text-stroke:1px var(--ink);overflow-wrap:anywhere}
+.rank{font-weight:900;text-transform:uppercase;letter-spacing:.12em;font-size:12px;background:var(--ink);color:var(--paper);display:inline-block;padding:3px 10px;border-radius:4px;margin-top:6px;transform:rotate(-1.5deg)}
+.xp{margin-top:14px}
+.xpbar{height:16px;border:3px solid var(--ink);border-radius:999px;background:var(--panel);overflow:hidden;box-shadow:2px 2px 0 var(--ink)}
+.xpbar i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--accent-2) 0 10px,color-mix(in srgb,var(--accent-2) 70%, var(--ink)) 10px 12px);transition:width .5s cubic-bezier(.2,.9,.3,1.2)}
+.xpmeta{display:flex;justify-content:space-between;font-size:12px;font-weight:900;margin-top:4px;color:var(--ink);text-shadow:0 0 6px var(--panel)}
+.feats{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.pu{font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border:2px solid var(--ink);border-radius:6px;background:var(--panel);color:var(--ink-soft);opacity:.65}
+.pu.on{opacity:1;background:var(--ink);color:var(--accent-2);animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.6) rotate(-6deg)}to{transform:none}}
+
+/* Speech bubble with mentor */
+.say{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;margin-top:14px}
+.ava{width:44px;height:44px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font-family:var(--display);font-size:20px;color:#fff;text-shadow:1px 1px 0 var(--ink);box-shadow:2px 2px 0 var(--ink);background:var(--av,#555);flex:none}
+.ava.sm{width:32px;height:32px;font-size:15px;border-width:2px;box-shadow:none}
+.bubble{background:var(--panel);color:var(--ink);border:3px solid var(--ink);border-radius:18px;padding:10px 14px;font-weight:700;position:relative;box-shadow:3px 3px 0 var(--ink)}
+.bubble::before{content:"";position:absolute;left:-14px;top:14px;border:8px solid transparent;border-right-color:var(--ink);border-left:0}
+.bubble::after{content:"";position:absolute;left:-9px;top:16px;border:6px solid transparent;border-right-color:var(--panel);border-left:0}
+.bubble .from{display:block;font-size:10px;font-weight:900;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:2px}
+.bubble .msg{font-style:italic}
+
+/* Date nav */
+.datenav{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.datenav .d{font-family:var(--display);font-size:24px;letter-spacing:.03em}
+.datenav .sub{font-size:12px;font-weight:900;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.1em}
+
+/* Quests */
+.quests{display:grid;gap:8px;margin-top:12px}
+.quest{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 10px;border:2px solid var(--ink);border-radius:12px;background:var(--panel);box-shadow:2px 2px 0 var(--ink)}
+.quest.done{background:color-mix(in srgb,var(--good) 14%,var(--panel));border-color:var(--good);box-shadow:none}
+.quest .qn{font-weight:900;overflow-wrap:anywhere}
+.quest.done .qn{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:var(--good)}
+.quest .qm{font-size:12px;color:var(--ink-soft);font-weight:700}
+.quest .qa{display:flex;gap:6px;align-items:center}
+.qbar{height:6px;border-radius:3px;background:var(--rule);margin-top:5px;overflow:hidden;max-width:220px}
+.qbar i{display:block;height:100%;background:var(--accent)}
+.check{width:40px;height:40px;border:3px solid var(--ink);border-radius:10px;background:var(--panel);font-family:var(--display);font-size:24px;display:grid;place-items:center;box-shadow:2px 2px 0 var(--ink);color:transparent}
+.check:active{transform:translate(2px,2px);box-shadow:none}
+.quest.done .check{background:var(--good);color:#fff;border-color:var(--ink)}
+.qprog{font-size:12px;font-weight:900;letter-spacing:.08em;color:var(--ink-soft);text-transform:uppercase}
+
+/* Calories and rings */
+.cal{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}
+.bignum{font-family:var(--display);font-size:64px;line-height:1;letter-spacing:.02em}
+.bignum small{font-family:var(--body);font-weight:900;font-size:14px;color:var(--ink-soft);letter-spacing:.1em;text-transform:uppercase;display:block;margin-top:2px}
+.rings{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.ring{text-align:center}
+.ring svg{width:100%;max-width:110px;display:block;margin:0 auto}
+.ring .lbl{font-weight:900;font-size:12px;text-transform:uppercase;letter-spacing:.12em;margin-top:4px}
+.ring .val{font-weight:700;font-size:13px;color:var(--ink-soft)}
+.ring text{font-family:var(--display);font-size:22px;fill:var(--ink)}
+.ring .track{stroke:var(--rule)}
+.ring .arc{stroke:var(--accent);transition:stroke-dasharray .5s ease}
+.ring.over .arc{stroke:var(--bad)}
+.ring.hit .arc{stroke:var(--good)}
+
+/* Forms */
+.field{display:grid;gap:4px;min-width:0}
+.field label{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-soft)}
+.field input,.field select,.field textarea{border:2px solid var(--ink);border-radius:8px;padding:9px 10px;background:var(--panel);width:100%;min-width:0}
+.field input:focus,.field textarea:focus{box-shadow:2px 2px 0 var(--accent)}
+.btn{border:3px solid var(--ink);border-radius:10px;padding:10px 16px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;font-size:13px;background:var(--panel);box-shadow:3px 3px 0 var(--ink);transition:transform .08s}
+.btn:active{transform:translate(3px,3px);box-shadow:none}
+.btn.primary{background:var(--accent);color:var(--accent-ink);-webkit-text-stroke:.2px var(--ink)}
+.btn.ghost{box-shadow:none;border-width:2px;padding:7px 12px}
+.btn.small{padding:6px 10px;font-size:11px;border-width:2px;box-shadow:2px 2px 0 var(--ink)}
+.btn.danger{border-color:var(--bad);color:var(--bad);box-shadow:none;border-width:2px}
+.foodform{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;align-items:end;margin-top:10px}
+@media (max-width:560px){.foodform{grid-template-columns:1fr 1fr 1fr}.foodform .field:first-child{grid-column:1/-1}.foodform .btn{grid-column:1/-1}}
+.questform{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;align-items:end;margin-top:10px}
+.questform .field.wide{grid-column:1/-1}
+@media (max-width:460px){.questform{grid-template-columns:1fr 1fr}.questform .field.wide{grid-column:1/-1}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{border:2px solid var(--ink);border-radius:999px;padding:5px 11px;background:var(--panel);font-weight:700;font-size:13px;box-shadow:2px 2px 0 var(--ink);text-align:left}
+.chip:active{transform:translate(2px,2px);box-shadow:none}
+.chip b{color:var(--accent)}
+
+/* Lists */
+.list{display:grid;gap:6px;margin-top:12px}
+.item{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:8px 10px;border:2px solid var(--rule);border-radius:10px;background:var(--panel)}
+.item .n{font-weight:700;overflow-wrap:anywhere}
+.item .m{font-size:12px;color:var(--ink-soft);font-weight:700}
+.item .kc{font-family:var(--display);font-size:20px;letter-spacing:.03em;min-width:64px;text-align:right}
+.x{border:2px solid var(--rule);background:transparent;border-radius:6px;width:30px;height:30px;color:var(--ink-soft);font-weight:900}
+.x:hover{border-color:var(--bad);color:var(--bad)}
+.empty{padding:14px;text-align:center;color:var(--ink-soft);font-weight:700;border:2px dashed var(--rule);border-radius:10px;margin-top:12px}
+
+/* Water */
+.cups{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.cup{width:40px;height:48px;border:3px solid var(--ink);border-radius:6px 6px 10px 10px;background:var(--panel);box-shadow:2px 2px 0 var(--ink)}
+.cup.full{background:linear-gradient(to top,var(--accent) 100%,var(--panel) 0)}
+.cup:active{transform:translate(2px,2px);box-shadow:none}
+
+/* Mentor roster */
+.mentor{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;padding:12px;border:2px solid var(--rule);border-radius:12px}
+.mentor .mn{font-family:var(--display);font-size:22px;letter-spacing:.03em;line-height:1}
+.mentor .mr{font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+.mentor ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.mentor li{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:700;font-size:14px}
+.mentor li .st{font-size:11px;font-weight:900;color:var(--ink-soft);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.mentor li .x{width:24px;height:24px;font-size:12px}
+
+/* Charts */
+canvas{width:100%;height:170px;display:block;border-radius:8px}
+.legend{display:flex;gap:14px;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border:2px solid var(--ink);vertical-align:-2px;margin-right:4px;border-radius:3px}
+
+/* Tabs */
+.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--panel);border-top:3px solid var(--ink);display:flex;justify-content:center;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+.tabs .inner{display:flex;max-width:760px;width:100%}
+.tabs button{flex:1;border:0;background:transparent;padding:10px 4px 8px;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);display:grid;gap:2px;justify-items:center}
+.tabs button .ic{font-family:var(--display);font-size:22px;letter-spacing:.02em;line-height:1}
+.tabs button[aria-selected="true"]{color:var(--accent)}
+.tabs button[aria-selected="true"] .ic{text-shadow:2px 2px 0 var(--ink);-webkit-text-stroke:.5px var(--ink)}
+section[hidden],.tabs[hidden],[hidden]{display:none}
+
+/* Onboarding */
+.crews{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media (max-width:460px){.crews{grid-template-columns:1fr}}
+.crewcard{border:3px solid var(--ink);border-radius:12px;padding:14px 12px;text-align:left;background:linear-gradient(135deg,var(--hc1) 0 60%,var(--hc2) 60%);color:#fff;box-shadow:3px 3px 0 var(--ink);display:grid;gap:6px;position:relative;overflow:hidden}
+.crewcard::after{content:"";position:absolute;inset:0;background:radial-gradient(rgba(0,0,0,.2) 1.3px,transparent 1.4px);background-size:8px 8px;pointer-events:none}
+.crewcard > *{position:relative;z-index:1}
+.crewcard .hn{font-family:var(--display);font-size:26px;line-height:1;text-shadow:2px 2px 0 var(--ink);-webkit-text-stroke:.7px var(--ink)}
+.crewcard .hs{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.1em;text-shadow:1px 1px 0 var(--ink)}
+.crewcard .faces{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
+.crewcard[aria-pressed="true"]{outline:4px solid var(--ink);outline-offset:-4px;transform:translate(3px,3px);box-shadow:none}
+.crewcard .wm{position:absolute;right:-6px;bottom:-14px;font-family:var(--display);font-size:64px;opacity:.25;z-index:0;text-shadow:none;-webkit-text-stroke:0;color:#000}
+.targets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+@media (max-width:460px){.targets{grid-template-columns:1fr 1fr}}
+.tgt{border:2px solid var(--ink);border-radius:10px;padding:8px;text-align:center;background:var(--paper)}
+.tgt .v{font-family:var(--display);font-size:26px;letter-spacing:.02em}
+.tgt .k{font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+.stamp{position:absolute;right:14px;top:-14px;background:var(--accent-2);color:var(--ink);border:3px solid var(--ink);font-family:var(--display);font-size:18px;padding:2px 10px;border-radius:6px;transform:rotate(3deg);box-shadow:2px 2px 0 var(--ink)}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--accent-2);font-family:var(--display);font-size:26px;letter-spacing:.04em;padding:8px 18px;border-radius:10px;border:3px solid var(--accent-2);opacity:0;pointer-events:none;transition:all .25s;z-index:9;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.streak{display:flex;gap:10px;align-items:center;margin-top:12px}
+.streak .fire{font-family:var(--display);font-size:34px;color:var(--accent);-webkit-text-stroke:1px var(--ink);text-shadow:2px 2px 0 var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.backup textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:12px}
+.install{border:3px dashed var(--ink);border-radius:12px;padding:12px;font-size:14px}
+.install b{display:block;font-family:var(--display);font-size:20px;letter-spacing:.03em;font-weight:400}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<claude-header class="topbar">
+  <div class="logo">HERO TRACKER<small>Train like a hero</small></div>
+  <div class="spacer"></div>
+  <span class="sync" id="sync" data-state="local" title="Where your log is saved">Local</span>
+  <button class="iconbtn" id="btnSettings" aria-label="Profile and settings" title="Profile and settings">⚙</button>
+</claude-header>
+
+<main id="app">
+  <!-- Onboarding / settings -->
+  <section id="onboard" class="card" hidden>
+    <span class="stamp" id="stamp">Chapter 1</span>
+    <h2>Join a crew</h2>
+    <p class="muted" style="margin:6px 0 0">You start as a rookie. The crew you join hands you daily quests, keeps an eye on your meals and training, and cheers you up the ranks.</p>
+    <div class="crews" id="crewPick" role="group" aria-label="Crew"></div>
+
+    <h2 style="margin-top:22px">Your stats</h2>
+    <form id="profileForm" autocomplete="off">
+      <div class="grid2" style="margin-top:10px">
+        <div class="field"><label for="pName">Your name</label><input id="pName" maxlength="24" placeholder="Rookie"></div>
+        <div class="field"><label for="pUnits">Units</label><select id="pUnits"><option value="metric">kg / cm</option><option value="imperial">lb / in</option></select></div>
+        <div class="field"><label for="pSex">Body</label><select id="pSex"><option value="m">Male</option><option value="f">Female</option></select></div>
+        <div class="field"><label for="pAge">Age</label><input id="pAge" type="number" min="13" max="99" value="28" inputmode="numeric"></div>
+        <div class="field"><label for="pHeight" id="pHeightL">Height (cm)</label><input id="pHeight" type="number" step="0.1" min="100" value="175" inputmode="decimal"></div>
+        <div class="field"><label for="pWeight" id="pWeightL">Weight (kg)</label><input id="pWeight" type="number" step="0.1" min="30" value="75" inputmode="decimal"></div>
+        <div class="field"><label for="pAct">Activity</label><select id="pAct">
+          <option value="1.2">Mostly sitting</option><option value="1.375" selected>Light (1 to 3 sessions a week)</option><option value="1.55">Moderate (3 to 5)</option><option value="1.725">Hard (6 to 7)</option><option value="1.9">Athlete, two a day</option></select></div>
+        <div class="field"><label for="pGoal">Goal</label><select id="pGoal">
+          <option value="cut">Cut (lose fat)</option><option value="maintain" selected>Maintain</option><option value="bulk">Bulk (build muscle)</option></select></div>
+      </div>
+      <div class="targets" id="targetPreview"></div>
+      <p class="muted" style="font-size:13px;margin:10px 0 0">Calories use the Mifflin-St Jeor estimate times your activity, then minus 500 for a cut or plus 300 for a bulk. Protein is set per kilo of body weight, fat at a quarter of calories, carbs fill the rest.</p>
+      <div class="row" style="margin-top:14px;justify-content:flex-end">
+        <button type="button" class="btn ghost" id="cancelProfile" hidden>Cancel</button>
+        <button type="submit" class="btn primary" id="saveProfile">Start training</button>
+      </div>
+    </form>
+
+    <div id="extraSettings" hidden>
+      <h2 style="margin-top:26px">Backup</h2>
+      <p class="muted" style="font-size:13px;margin:6px 0 0">Copy a backup to move your log to another device or into the phone app. Restoring replaces what is on this device.</p>
+      <div class="row" style="margin-top:10px"><button type="button" class="btn small" id="copyBackup">Copy backup</button><button type="button" class="btn small" id="showBackup">Show backup text</button></div>
+      <div class="field backup" style="margin-top:10px"><label for="backupBox">Backup text</label><textarea id="backupBox" placeholder="Paste a backup here to restore it"></textarea></div>
+      <div class="row" style="margin-top:8px"><button type="button" class="btn small" id="restoreBackup">Restore from text</button><span class="muted" id="backupNote" style="font-size:13px;font-weight:700"></span></div>
+
+      <h2 style="margin-top:26px">On your phone</h2>
+      <div class="install" style="margin-top:10px" id="installBox">
+        <b>Add to Home Screen</b>
+        <span id="installHint">Open this page in Safari or Chrome on your phone, tap Share (iPhone) or the menu (Android), then Add to Home Screen. It opens full screen like an app.</span>
+      </div>
+      <div class="row" style="margin-top:10px"><button type="button" class="btn small" id="installBtn" hidden>Install app</button></div>
+    </div>
+  </section>
+
+  <!-- Dashboard -->
+  <section id="dash" hidden>
+    <div class="stack">
+    <div class="card banner" id="banner">
+      <div class="who">
+        <div class="emblem" id="emblem">☠</div>
+        <div>
+          <div class="hero-name" id="heroName">Rookie</div>
+          <div class="rank" id="rankName">Stowaway</div>
+        </div>
+      </div>
+      <div class="xp">
+        <div class="xpbar"><i id="xpFill" style="width:0%"></i></div>
+        <div class="xpmeta"><span id="lvl">Level 1</span><span id="xpText" class="num">0 / 100 XP</span></div>
+      </div>
+      <div class="feats" id="feats"></div>
+      <div class="say"><div class="ava" id="sayAva">L</div><div class="bubble"><span class="from" id="sayFrom">Luffy</span><span class="msg" id="sayMsg">Let's go!</span></div></div>
+    </div>
+
+    <div class="card datenav">
+      <button class="iconbtn" id="prevDay" aria-label="Previous day">◀</button>
+      <div style="text-align:center"><div class="d" id="dateLabel">Today</div><div class="sub" id="dateSub"></div></div>
+      <button class="iconbtn" id="nextDay" aria-label="Next day">▶</button>
+    </div>
+
+    <section id="tab-today" class="stack">
+      <div class="card">
+        <h2>Orders from the crew <span class="tag" id="questTag">0 of 0</span></h2>
+        <div class="quests" id="questList"></div>
+      </div>
+
+      <div class="card">
+        <h2>Fuel <span class="tag">macros</span></h2>
+        <div class="cal" style="margin-top:8px">
+          <div><div class="bignum num" id="calNum">0<small id="calSub">of 2,400 kcal</small></div></div>
+          <div style="text-align:right"><div class="muted" style="font-weight:900;font-size:12px;letter-spacing:.1em;text-transform:uppercase">Left</div><div class="display num" id="calLeft" style="font-size:36px">2,400</div></div>
+        </div>
+        <div class="rings" id="rings"></div>
+      </div>
+
+      <div class="card">
+        <h2>Log a meal <span class="tag">+10 XP</span></h2>
+        <form class="foodform" id="foodForm" autocomplete="off">
+          <div class="field"><label for="fName">Food</label><input id="fName" maxlength="40" placeholder="Meat on the bone" required></div>
+          <div class="field"><label for="fP">Protein g</label><input id="fP" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0"></div>
+          <div class="field"><label for="fC">Carbs g</label><input id="fC" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0"></div>
+          <div class="field"><label for="fF">Fat g</label><input id="fF" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0"></div>
+          <button class="btn primary" type="submit">Eat</button>
+        </form>
+        <div class="chips" id="favChips"></div>
+        <div id="mealList"></div>
+      </div>
+
+      <div class="card">
+        <h2>Water <span class="tag" id="waterTag">0 of 8</span></h2>
+        <div class="cups" id="cups"></div>
+      </div>
+    </section>
+
+    <section id="tab-train" class="stack" hidden>
+      <div class="card">
+        <h2>Training <span class="tag">+25 XP a set</span></h2>
+        <form class="foodform" id="workForm" autocomplete="off">
+          <div class="field"><label for="wName">Exercise</label><input id="wName" maxlength="40" placeholder="Barbell squat" required></div>
+          <div class="field"><label for="wSets">Sets</label><input id="wSets" type="number" min="1" max="50" value="3" inputmode="numeric"></div>
+          <div class="field"><label for="wReps">Reps</label><input id="wReps" type="number" min="1" max="500" value="8" inputmode="numeric"></div>
+          <div class="field"><label for="wLoad" id="wLoadL">Load kg</label><input id="wLoad" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0"></div>
+          <button class="btn primary" type="submit">Log</button>
+        </form>
+        <div class="chips" id="workChips"></div>
+        <div id="workList"></div>
+      </div>
+      <div class="card">
+        <h2>Body weight</h2>
+        <div class="row" style="margin-top:10px">
+          <div class="field" style="flex:1"><label for="bw" id="bwL">Weigh-in (kg)</label><input id="bw" type="number" step="0.1" min="30" inputmode="decimal"></div>
+          <button class="btn" id="saveBw" type="button" style="align-self:end">Record</button>
+        </div>
+        <svg id="weightChart" viewBox="0 0 600 150" aria-label="Body weight over the last 30 days" style="width:100%;height:auto;margin-top:10px;display:block"></svg>
+        <div class="muted" style="font-size:12px;font-weight:700" id="weightNote"></div>
+      </div>
+    </section>
+
+    <section id="tab-crew" class="stack" hidden>
+      <div class="card">
+        <h2>New quest <span class="tag">daily</span></h2>
+        <p class="muted" style="font-size:13px;margin:6px 0 0">A quest repeats every day. The crew member who covers that kind of training hands it to you each morning.</p>
+        <form class="questform" id="questForm" autocomplete="off">
+          <div class="field wide"><label for="qName">Quest</label><input id="qName" maxlength="40" placeholder="50 push-ups" required></div>
+          <div class="field"><label for="qCat">Kind</label><select id="qCat"></select></div>
+          <div class="field"><label for="qTarget">Target (blank = tick off)</label><input id="qTarget" type="number" min="1" inputmode="numeric" placeholder="50"></div>
+          <div class="field"><label for="qUnit">Unit</label><input id="qUnit" maxlength="12" placeholder="reps"></div>
+          <div class="field"><label for="qXp">XP</label><input id="qXp" type="number" min="5" max="200" value="20" inputmode="numeric"></div>
+          <button class="btn primary" type="submit" style="align-self:end">Add quest</button>
+        </form>
+        <div class="chips" id="questSuggest"></div>
+      </div>
+      <div class="card">
+        <h2>Your crew <span class="tag" id="crewTag">Straw Hats</span></h2>
+        <div class="list" id="mentorList"></div>
+      </div>
+    </section>
+
+    <section id="tab-week" class="stack" hidden>
+      <div class="card">
+        <h2>This week <span class="tag">7 days</span></h2>
+        <canvas id="weekChart" width="600" height="170" aria-label="Calories per day for the last seven days against your target"></canvas>
+        <div class="legend"><span><i style="background:var(--accent)"></i>Calories</span><span><i style="background:var(--good)"></i>Protein target hit</span><span><i style="background:transparent;border-style:dashed"></i>Target</span></div>
+        <div class="stats" id="weekStats"></div>
+      </div>
+      <div class="card">
+        <h2>Streak</h2>
+        <div class="streak"><div class="fire" id="streakNum">0</div><div><b id="streakLabel">days on target</b><div class="muted" style="font-size:13px">A day counts when you log at least one meal and land within 10% of your calorie target or hit your protein target.</div></div></div>
+        <div class="stats" id="lifeStats"></div>
+      </div>
+    </section>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs" id="tabs" aria-label="Sections" hidden>
+  <div class="inner" role="tablist">
+    <button role="tab" data-tab="today" aria-selected="true"><span class="ic">TODAY</span>Orders</button>
+    <button role="tab" data-tab="train" aria-selected="false"><span class="ic">TRAIN</span>Workouts</button>
+    <button role="tab" data-tab="crew" aria-selected="false"><span class="ic">CREW</span>Quests</button>
+    <button role="tab" data-tab="week" aria-selected="false"><span class="ic">ARC</span>Progress</button>
+  </div>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+// ---------- Crews and mentors ----------
+const CATS={general:'Cardio / anything',strength:'Strength',nutrition:'Nutrition',study:'Reading / study',language:'Language practice',health:'Health / recovery',habit:'Habit / chores'};
+const CREWS={
+  strawhats:{name:'Straw Hat Pirates',short:'Straw Hats',series:'One Piece',c1:'#e63329',c2:'#f4c542',ink:'#fff',emblem:'☠',captain:'luffy',
+    ranks:['Stowaway','Deckhand','Crew mate','Officer','Supernova','Emperor-class'],
+    feats:['Armament Haki','Gear Second','Gear Third','Observation Haki','Gear Fifth'],
+    mentors:{
+      luffy:{name:'Luffy',role:'Captain',col:'#e63329',cats:['general'],
+        assign:["Oi, {name}! Captain's orders: {quest}. Then we eat!","{quest} today. A crew mate who skips training can't keep up with me!"],
+        done:["Shishishi! That's my crew mate!","Yosh! You're ready for the Grand Line!"],
+        allDone:"You did all of it?! You've earned your spot on the Sunny!",levelUp:"{rank}?! That's so cool! Keep getting stronger!",streak:"{n} days straight! You're gonna be a legend, {name}!",idle:"{name}! Did you eat yet? Log it! I'm counting!"},
+      zoro:{name:'Zoro',role:'Swordsman',col:'#2e8b57',cats:['strength'],
+        assign:["{quest}. Don't stop halfway. Nothing worth having comes from half effort.","Today: {quest}. I'm doing ten thousand reps. Catch up."],
+        done:["Hm. Not bad for a rookie.","Good. Tomorrow we add weight."],workout:"Every rep is a step toward the top. Keep swinging."},
+      sanji:{name:'Sanji',role:'Cook',col:'#1f3a93',cats:['nutrition'],
+        assign:["{quest} today. Food is fuel, and fuel is love.","Chef's orders: {quest}."],
+        done:["Bon appétit. That's how you treat a body."],
+        empty:"{name}, you haven't eaten?! Sit down. A cook never lets a crew mate go hungry.",some:"Good start. Finish the plate, protein first.",protein:"Protein target hit. That's a plate I like to see.",all:"Every macro, perfectly balanced. Compliments to the chef, and to you.",over:"Oi, that's more than I served. Lighter plate tomorrow."},
+      robin:{name:'Robin',role:'Archaeologist',col:'#5a3e85',cats:['study','language'],
+        assign:["{quest}. Knowledge is the one treasure no one can steal.","Today's lesson: {quest}. I'll be curious what you learn."],
+        done:["Fufufu. The sharpest weapon on this ship is a trained mind.","Well done. One page at a time, history gets written."]},
+      chopper:{name:'Chopper',role:'Doctor',col:'#ff8fab',cats:['health'],
+        assign:["Doctor's orders: {quest}! Don't make me chase you!","{quest} today. Your body is my patient, so be nice to it."],
+        done:["Yay! I mean... that doesn't make me happy, you jerk! (It does.)","Good! A healthy crew mate is a strong crew mate."],water:"Drink your water! Doctor's orders!",weigh:"Weigh-in logged. I'm keeping your chart."},
+      nami:{name:'Nami',role:'Navigator',col:'#ff8c1a',cats:['habit'],
+        assign:["{quest}. Finish it or I'm adding it to your debt.","Navigator's log says you still owe me: {quest}."],
+        done:["Finally. That's a hundred berries off your tab.","Nice work. Don't get used to the praise."]}
+    }},
+  ua:{name:'U.A. High, Class 1-A',short:'U.A. Class 1-A',series:'My Hero Academia',c1:'#1e4fd8',c2:'#e63329',ink:'#fff',emblem:'★',captain:'deku',
+    ranks:['Applicant','First year','Provisional license','Intern','Sidekick','Pro Hero'],
+    feats:['Full Cowl 5%','Full Cowl 20%','Full Cowl 45%','Hero license','Plus Ultra'],
+    mentors:{
+      deku:{name:'Deku',role:'Classmate',col:'#2f7f3f',cats:['general'],
+        assign:["{name}! Today's goal: {quest}. I wrote it in my notebook, so no backing out!","{quest} today. Small steps still move you forward. Plus Ultra!"],
+        done:["You did it! I knew you could!","Amazing! One step closer to being a hero."],
+        allDone:"Every task done?! That's... incredible! Plus Ultra!!",levelUp:"{rank}! You've come so far already!",streak:"{n} days in a row, {name}! This is what going beyond looks like!",idle:"{name}, nothing logged yet... want to start with lunch?"},
+      allmight:{name:'All Might',role:'Teacher',col:'#1e4fd8',cats:[],levelUp:"I AM HERE! Congratulations on reaching {rank}, young {name}!"},
+      bakugo:{name:'Bakugo',role:'Classmate',col:'#f27d26',cats:['strength'],
+        assign:["{quest}. Do it properly or don't bother showing up.","Listen up! {quest}. Don't half-ass it, extra!"],
+        done:["Tch. Fine. That was almost decent.","Not bad. Still nowhere near me."],workout:"THAT'S what I want to see! Again tomorrow!"},
+      momo:{name:'Momo',role:'Vice rep',col:'#b3112e',cats:['nutrition'],
+        assign:["{quest}. Nutrition is the foundation of every Quirk.","Today: {quest}. Please be thorough."],
+        done:["Splendid. Precision in the kitchen, precision in the field."],
+        empty:"Nothing logged yet? My Quirk runs on lipids. Yours runs on food. Please eat.",some:"A reasonable start. Prioritize protein for the rest of the day.",protein:"Protein target reached. Excellent planning.",all:"Every macro within range. Textbook execution.",over:"A little over today. We adjust, we don't panic."},
+      iida:{name:'Iida',role:'Class rep',col:'#2b3a8c',cats:['study'],
+        assign:["{name}! {quest}! A hero must sharpen the mind as well as the body!","Today's assignment: {quest}. Begin promptly!"],
+        done:["Excellent discipline! As class representative, I am proud!","Well executed! Continue in this manner!"]},
+      mic:{name:'Present Mic',role:'Teacher',col:'#f4c542',cats:['language'],
+        assign:["HEY LISTENERS! Today's track: {quest}! Say it out loud!","{quest}! Language is a Quirk anyone can train!"],
+        done:["YEAAAH! That's the sound of progress!","Loud and clear! Nice one!"]},
+      recovery:{name:'Recovery Girl',role:'Nurse',col:'#d98aa6',cats:['health'],
+        assign:["{quest}, dear. Recovery is training too.","Doctor's note: {quest}. Don't make me bribe you with gummies."],
+        done:["Good. One less thing I'll have to patch up.","Sensible. Keep it up."],water:"Water, dear. Your body doesn't run on nothing.",weigh:"Weigh-in noted. I'm watching your chart."},
+      aizawa:{name:'Aizawa',role:'Homeroom',col:'#3b3b3b',cats:['habit'],
+        assign:["{quest}. No tricks needed here: just do it.","{quest}. Logical. Efficient. Done before you sleep."],
+        done:["Acceptable. You had potential today and didn't waste it.","Good. Problem children who do the work are my favorite kind."]}
+    }}
+};
+const SUGGEST=[
+  {name:'50 push-ups',cat:'strength',target:50,unit:'reps',xp:25},
+  {name:'Read 20 minutes',cat:'study',target:20,unit:'min',xp:20},
+  {name:'Japanese practice',cat:'language',target:15,unit:'min',xp:25},
+  {name:'10,000 steps',cat:'general',target:10000,unit:'steps',xp:30},
+  {name:'Stretch 10 minutes',cat:'health',target:10,unit:'min',xp:15},
+  {name:'Sleep by 11',cat:'health',target:0,unit:'',xp:20},
+  {name:'Meal prep',cat:'nutrition',target:0,unit:'',xp:20},
+  {name:'Tidy the room',cat:'habit',target:0,unit:'',xp:15}
+];
+const RANK_LEVELS=[1,3,6,10,15,22];
+const XP={meal:10,set:25,protein:50,all:100,water:30,weigh:15,quests:75,legend:200};
+const CUPS=8;
+
+// ---------- State ----------
+let S={profile:null,days:{},weights:{entries:[]},quests:{items:[]},ui:{date:todayStr(),tab:'today',flash:null}};
+const store={db:null,uid:null,loaded:false,pending:new Map(),timers:new Map()};
+const LS='herotracker:v1';
+let installPrompt=null;
+
+function todayStr(d=new Date()){const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());}
+function addDays(s,k){const [y,m,d]=s.split('-').map(Number);return todayStr(new Date(y,m-1,d+k));}
+function fmtDate(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});}
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function n(v,d=0){const x=parseFloat(v);return isFinite(x)?x:d;}
+function round(x,p=0){const f=10**p;return Math.round(x*f)/f;}
+function fmtK(x){return Math.round(x).toLocaleString();}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+const $=id=>document.getElementById(id);
+function pick(arr,seed){if(!arr||!arr.length)return '';return arr[Math.abs(seed)%arr.length];}
+function seedOf(){const t=S.ui.date.split('-').join('');return parseInt(t.slice(-4),10)+new Date().getHours();}
+function fill(line,vars){return String(line||'').replace(/\{(\w+)\}/g,(m,k)=>vars[k]!=null?vars[k]:m);}
+
+function blankDay(date){return {date,meals:[],workouts:[],water:0,awards:{},quests:{}};}
+function day(date=S.ui.date){if(!S.days[date])S.days[date]=blankDay(date);const d=S.days[date];if(!d.quests)d.quests={};if(!d.awards)d.awards={};return d;}
+function crew(){return CREWS[S.profile?.crew]||CREWS.strawhats;}
+function captain(){const c=crew();return c.mentors[c.captain];}
+function mentorFor(cat){const c=crew();for(const k in c.mentors)if(c.mentors[k].cats.includes(cat))return c.mentors[k];return captain();}
+function rookieName(){return (S.profile&&S.profile.name)||'Rookie';}
+
+// ---------- Targets ----------
+function computeTargets(p){
+  const kg=p.weightKg,cm=p.heightCm;
+  let bmr=10*kg+6.25*cm-5*p.age+(p.sex==='m'?5:-161);
+  let cal=bmr*p.activity+(p.goal==='cut'?-500:p.goal==='bulk'?300:0);
+  cal=Math.max(1200,Math.round(cal/10)*10);
+  const gpk=p.goal==='cut'?2.2:p.goal==='bulk'?2.0:1.8;
+  const protein=Math.round(kg*gpk),fat=Math.round(cal*0.25/9),carbs=Math.max(0,Math.round((cal-protein*4-fat*9)/4));
+  return {cal,protein,carbs,fat};
+}
+function targets(){const p=S.profile;if(!p)return{cal:2000,protein:150,carbs:220,fat:60};return Object.assign(computeTargets(p),p.override||{});}
+
+// ---------- XP ----------
+function level(xp){return Math.floor(Math.sqrt(Math.max(0,xp)/100))+1;}
+function xpForLevel(l){return (l-1)*(l-1)*100;}
+function rankIdx(l){let i=0;RANK_LEVELS.forEach((t,k)=>{if(l>=t)i=k;});return i;}
+
+// ---------- Storage ----------
+function snapshot(){return {profile:S.profile,days:S.days,weights:S.weights,quests:S.quests};}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(snapshot()));}catch(e){}}
+function loadInto(o){S.profile=o.profile||null;S.days=o.days||{};S.weights=o.weights||{entries:[]};S.quests=o.quests||{items:[]};migrate();}
+function loadLocal(){try{const r=localStorage.getItem(LS);if(r)loadInto(JSON.parse(r));}catch(e){}}
+function migrate(){const p=S.profile;if(p&&!p.crew){p.crew=(p.hero==='luffy'||p.hero==='zoro')?'strawhats':(p.hero?'ua':'strawhats');}}
+function col(){return store.db.collection('data/users/'+store.uid);}
+function persist(docId,data){
+  saveLocal();
+  if(!store.db)return;
+  store.pending.set(docId,data);
+  if(!store.loaded)return;
+  clearTimeout(store.timers.get(docId));
+  store.timers.set(docId,setTimeout(()=>flush(docId),700));
+}
+async function flush(docId){
+  const data=store.pending.get(docId);store.pending.delete(docId);
+  if(!data||!store.db)return;
+  try{await col().doc(docId).set(JSON.parse(JSON.stringify(data)));}catch(e){setSync('local','Save failed, kept locally');}
+}
+function setSync(state,label){const el=$('sync');el.dataset.state=state;el.textContent=label;}
+async function fetchDay(date){
+  if(!store.db||!store.loaded)return;
+  try{const snap=await col().doc('day_'+date).get();if(snap.exists){S.days[date]=Object.assign(blankDay(date),JSON.parse(JSON.stringify(snap.data())));saveLocal();}}catch(e){}
+}
+async function initCloud(){
+  if(!window.claude||!window.claude.use)return;
+  let timer=setTimeout(()=>setSync('local','Local'),10000);
+  try{
+    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!db||!user){clearTimeout(timer);return;}
+    const id=await user.id();
+    store.db=db;store.uid=id;
+    setSync('local','Syncing');
+    const dates=[];for(let i=-6;i<=1;i++)dates.push(addDays(todayStr(),i));
+    if(!dates.includes(S.ui.date))dates.push(S.ui.date);
+    const [pSnap,wSnap,qSnap,...dSnaps]=await Promise.all([col().doc('profile').get(),col().doc('weights').get(),col().doc('quests').get(),...dates.map(d=>col().doc('day_'+d).get())]);
+    clearTimeout(timer);
+    const fromCache=pSnap.metadata&&pSnap.metadata.fromCache;
+    if(pSnap.exists){S.profile=JSON.parse(JSON.stringify(pSnap.data()));migrate();}
+    if(wSnap.exists){S.weights=JSON.parse(JSON.stringify(wSnap.data()));}
+    if(qSnap.exists){S.quests=JSON.parse(JSON.stringify(qSnap.data()));}
+    dSnaps.forEach((s,i)=>{if(s.exists)S.days[dates[i]]=Object.assign(blankDay(dates[i]),JSON.parse(JSON.stringify(s.data())));});
+    store.loaded=true;
+    if(!pSnap.exists&&!fromCache&&S.profile){
+      persist('profile',S.profile);persist('weights',S.weights);persist('quests',S.quests);
+      Object.keys(S.days).forEach(d=>persist('day_'+d,S.days[d]));
+    }
+    for(const k of [...store.pending.keys()])flush(k);
+    saveLocal();
+    setSync('cloud','Synced');
+    render();
+  }catch(e){clearTimeout(timer);setSync('local','Local');}
+}
+
+// ---------- Quests ----------
+function activeQuests(){return (S.quests.items||[]).filter(q=>!q.archived);}
+function questValue(q,d){const v=d.quests[q.id];return typeof v==='number'?v:(v?1:0);}
+function questDone(q,d){return q.target>0?questValue(q,d)>=q.target:!!d.quests[q.id];}
+function questStep(q){return Math.max(1,Math.round(q.target/5));}
+function bumpStreak(q,date,nowDone,wasDone){
+  if(nowDone&&!wasDone){
+    if(q.lastDone===date)return;
+    if(q.lastDone===addDays(date,-1))q.streak=(q.streak||0)+1;
+    else if(!q.lastDone||q.lastDone<date)q.streak=1;
+    if(!q.lastDone||q.lastDone<date)q.lastDone=date;
+  }else if(!nowDone&&wasDone&&q.lastDone===date){
+    q.streak=Math.max(0,(q.streak||0)-1);q.lastDone=q.streak>0?addDays(date,-1):null;
+  }
+}
+function liveStreak(q){if(!q.lastDone)return 0;const t=todayStr();return (q.lastDone===t||q.lastDone===addDays(t,-1))?(q.streak||0):0;}
+function setQuest(q,value){
+  const d=day(),was=questDone(q,d);
+  if(q.target>0)d.quests[q.id]=Math.max(0,Math.min(q.target,value));else d.quests[q.id]=value?1:0;
+  const now=questDone(q,d);
+  bumpStreak(q,d.date,now,was);
+  if(now&&!was){addXp(q.xp||20);const m=mentorFor(q.cat);say(m,pick(m.done,seedOf()+q.id.length));toast('+'+(q.xp||20)+' XP  '+q.name);}
+  persist('day_'+d.date,d);persist('quests',S.quests);
+  checkAwards(d.date);render();
+}
+function addQuest(o){
+  const q={id:uid(),name:String(o.name||'').trim().slice(0,40),cat:CATS[o.cat]?o.cat:'general',target:Math.max(0,Math.round(n(o.target))),unit:String(o.unit||'').trim().slice(0,12),xp:Math.max(5,Math.min(200,Math.round(n(o.xp,20)))),streak:0,lastDone:null,created:Date.now()};
+  if(!q.name)return;
+  S.quests.items=activeQuests().concat([q]);persist('quests',S.quests);
+  const m=mentorFor(q.cat);say(m,fill(pick(m.assign,q.name.length),{name:rookieName(),quest:q.name}));
+  render();
+}
+
+// ---------- Awards ----------
+function totals(d){return d.meals.reduce((a,m)=>({p:a.p+n(m.p),c:a.c+n(m.c),f:a.f+n(m.f)}),{p:0,c:0,f:0});}
+function kcal(t){return t.p*4+t.c*4+t.f*9;}
+function checkAwards(date){
+  const d=day(date),t=targets(),tot=totals(d),cal=kcal(tot),f=crew().feats,qs=activeQuests();
+  const earned=[];
+  const within=v=>v>=0.9&&v<=1.1;
+  if(!d.awards.workout&&d.workouts.length){d.awards.workout=true;earned.push([0,f[0]]);}
+  if(!d.awards.protein&&tot.p>=t.protein){d.awards.protein=true;earned.push([XP.protein,f[1]]);}
+  if(!d.awards.all&&d.meals.length&&within(cal/t.cal)&&tot.p>=t.protein&&within(tot.f/t.fat)&&within(tot.c/t.carbs)){d.awards.all=true;earned.push([XP.all,f[2]]);}
+  if(!d.awards.quests&&qs.length&&qs.every(q=>questDone(q,d))){d.awards.quests=true;earned.push([XP.quests,f[3]]);say(captain(),captain().allDone);}
+  if(!d.awards.water&&d.water>=CUPS){d.awards.water=true;earned.push([XP.water,'Hydrated']);}
+  if(d.awards.workout&&d.awards.all&&d.awards.quests&&!d.awards.legend){d.awards.legend=true;earned.push([XP.legend,f[4]]);}
+  earned.forEach(([xp,name],i)=>{addXp(xp);setTimeout(()=>toast((xp?'+'+xp+' XP  ':'')+name),i*900);});
+  if(earned.length)persist('day_'+d.date,d);
+  recomputeStreak();
+}
+function addXp(x){if(!S.profile)return;const before=level(S.profile.xp||0);S.profile.xp=(S.profile.xp||0)+x;const after=level(S.profile.xp);
+  if(after>before){const c=crew(),m=c.mentors.allmight||captain(),rank=c.ranks[rankIdx(after)];setTimeout(()=>{toast('LEVEL '+after+'  '+rank);say(m,fill(m.levelUp,{rank,name:rookieName()}));render();},1200);}
+  persist('profile',S.profile);}
+function dayOnTarget(d){if(!d||!d.meals.length)return false;const t=targets(),tot=totals(d),cal=kcal(tot);return (cal>=t.cal*0.9&&cal<=t.cal*1.1)||tot.p>=t.protein;}
+function recomputeStreak(){
+  let s=0,dt=todayStr();
+  if(!dayOnTarget(S.days[dt]))dt=addDays(dt,-1);
+  while(S.days[dt]&&dayOnTarget(S.days[dt])&&s<400){s++;dt=addDays(dt,-1);}
+  if(S.profile&&S.profile.streak!==s){S.profile.streak=s;persist('profile',S.profile);}
+}
+
+// ---------- Toast and speech ----------
+let toastT;function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200);}
+function say(mentor,line){if(!line)return;S.ui.flash={who:mentor.name,col:mentor.col,line,until:Date.now()+9000};}
+function crewMessage(){
+  const f=S.ui.flash;if(f&&f.until>Date.now())return f;
+  const d=day(),t=targets(),tot=totals(d),cal=kcal(tot),qs=activeQuests(),pend=qs.filter(q=>!questDone(q,d)),seed=seedOf();
+  const cap=captain(),nut=mentorFor('nutrition'),str=mentorFor('strength'),vars={name:rookieName(),n:S.profile.streak||0};
+  const M=(m,line)=>({who:m.name,col:m.col,line:fill(line,vars)});
+  if(S.ui.date!==todayStr())return M(cap,S.ui.date<todayStr()?"That day's in the log book. Today's where the fight is.":"No peeking ahead. Live today first.");
+  if(qs.length&&!pend.length&&d.awards.all)return M(cap,cap.allDone);
+  if(d.awards.all)return M(nut,nut.all);
+  if(cal>t.cal*1.1)return M(nut,nut.over);
+  if((S.profile.streak||0)>=7&&d.meals.length&&seed%3===0)return M(cap,cap.streak);
+  if(pend.length){const q=pend[seed%pend.length],m=mentorFor(q.cat);return M(m,fill(pick(m.assign,seed+q.name.length),{name:rookieName(),quest:q.name}));}
+  if(d.awards.protein)return M(nut,nut.protein);
+  if(d.meals.length)return M(nut,nut.some);
+  if(d.workouts.length)return M(str,str.workout);
+  if(qs.length)return M(cap,cap.allDone);
+  if(new Date().getHours()>=11)return M(nut,nut.empty);
+  return M(cap,cap.idle);
+}
+
+// ---------- Render ----------
+function applyCrew(c){const r=document.documentElement.style;r.setProperty('--accent',c.c1);r.setProperty('--accent-2',c.c2);r.setProperty('--accent-ink',c.ink);}
+let editing=false,pickedCrew='strawhats';
+function render(){
+  const has=!!S.profile;
+  $('onboard').hidden=has&&!editing;$('dash').hidden=!has||editing;$('tabs').hidden=!has||editing;
+  if(!has||editing){renderOnboard();return;}
+  applyCrew(crew());
+  document.querySelectorAll('#tabs [role=tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===S.ui.tab)));
+  ['today','train','crew','week'].forEach(t=>$('tab-'+t).hidden=t!==S.ui.tab);
+  renderBanner();renderDate();renderQuests();renderToday();renderTrain();renderCrew();renderWeek();
+}
+function ava(who,col,cls){return '<div class="ava '+(cls||'')+'" style="--av:'+esc(col)+'" aria-hidden="true">'+esc(who.slice(0,1))+'</div>';}
+function renderBanner(){
+  const c=crew(),p=S.profile,xp=p.xp||0,l=level(xp),lo=xpForLevel(l),hi=xpForLevel(l+1);
+  $('emblem').textContent=c.emblem;$('heroName').textContent=rookieName();
+  $('rankName').textContent=c.ranks[rankIdx(l)]+' · '+c.short;
+  $('xpFill').style.width=Math.min(100,((xp-lo)/(hi-lo))*100)+'%';
+  $('lvl').textContent='Level '+l;$('xpText').textContent=fmtK(xp)+' / '+fmtK(hi)+' XP';
+  const d=day(),on=[!!d.awards.workout,!!d.awards.protein,!!d.awards.all,!!d.awards.quests,!!d.awards.legend];
+  $('feats').innerHTML=c.feats.map((nm,i)=>'<span class="pu'+(on[i]?' on':'')+'">'+esc(nm)+'</span>').join('');
+  const m=crewMessage();
+  $('sayAva').textContent=m.who.slice(0,1);$('sayAva').style.setProperty('--av',m.col);$('sayFrom').textContent=m.who;$('sayMsg').textContent=m.line;
+}
+function renderDate(){
+  const dt=S.ui.date,td=todayStr();
+  $('dateLabel').textContent=dt===td?'Today':dt===addDays(td,-1)?'Yesterday':fmtDate(dt);
+  $('dateSub').textContent=dt===td||dt===addDays(td,-1)?fmtDate(dt):(dt>td?'In the future':'');
+  $('nextDay').disabled=dt>=addDays(td,1);
+}
+function renderQuests(){
+  const d=day(),qs=activeQuests(),done=qs.filter(q=>questDone(q,d)).length;
+  $('questTag').textContent=done+' of '+qs.length;
+  if(!qs.length){$('questList').innerHTML='<div class="empty">No standing orders yet. Add daily quests in the Crew tab, like 50 push-ups or 15 minutes of Japanese.</div>';return;}
+  $('questList').innerHTML=qs.map(q=>{
+    const m=mentorFor(q.cat),v=questValue(q,d),isDone=questDone(q,d),st=liveStreak(q);
+    let meta=esc(m.name)+(st>1?' · '+st+' day streak':''),prog='';
+    if(q.target>0){meta+=' · <span class="num">'+fmtK(v)+' / '+fmtK(q.target)+' '+esc(q.unit)+'</span>';prog='<div class="qbar"><i style="width:'+Math.min(100,v/q.target*100)+'%"></i></div>';}
+    const act=q.target>0&&!isDone?'<button class="btn small" data-qadd="'+q.id+'" data-step="'+questStep(q)+'">+'+fmtK(questStep(q))+'</button>':'';
+    return '<div class="quest'+(isDone?' done':'')+'">'+ava(m.name,m.col,'sm')+'<div><div class="qn">'+esc(q.name)+'</div><div class="qm">'+meta+'</div>'+prog+'</div><div class="qa">'+act+'<button class="check" data-qtoggle="'+q.id+'" aria-pressed="'+isDone+'" aria-label="'+(isDone?'Undo ':'Complete ')+esc(q.name)+'">✓</button></div></div>';
+  }).join('');
+}
+function ring(label,val,tgt,unit){
+  const pct=tgt?val/tgt:0,r=42,c=2*Math.PI*r,dash=Math.min(1,pct)*c;
+  const cls=pct>1.1?'over':pct>=1?'hit':'';
+  return '<div class="ring '+cls+'"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="'+r+'" fill="none" stroke-width="10"/><circle class="arc" cx="50" cy="50" r="'+r+'" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+dash.toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle">'+Math.round(pct*100)+'%</text></svg><div class="lbl">'+label+'</div><div class="val num">'+Math.round(val)+' / '+tgt+unit+'</div></div>';
+}
+function renderToday(){
+  const d=day(),t=targets(),tot=totals(d),cal=kcal(tot);
+  $('calNum').firstChild.textContent=fmtK(cal);$('calSub').textContent='of '+fmtK(t.cal)+' kcal';
+  const left=t.cal-cal;$('calLeft').textContent=(left<0?'-':'')+fmtK(Math.abs(left));$('calLeft').style.color=left<-t.cal*0.1?'var(--bad)':'';
+  $('rings').innerHTML=ring('Protein',tot.p,t.protein,'g')+ring('Carbs',tot.c,t.carbs,'g')+ring('Fat',tot.f,t.fat,'g');
+  const favs=favorites('meals');
+  $('favChips').innerHTML=favs.map(f=>'<button type="button" class="chip" data-fav="'+esc(f.key)+'"><b>+</b> '+esc(f.name)+' <span class="muted num">'+fmtK(kcal(f))+'</span></button>').join('');
+  $('mealList').innerHTML=d.meals.length?'<div class="list">'+d.meals.map(m=>'<div class="item"><div><div class="n">'+esc(m.name)+'</div><div class="m num">P '+round(n(m.p),1)+' · C '+round(n(m.c),1)+' · F '+round(n(m.f),1)+'</div></div><div class="kc num">'+fmtK(kcal({p:n(m.p),c:n(m.c),f:n(m.f)}))+'</div><button class="x" data-del-meal="'+m.id+'" aria-label="Remove '+esc(m.name)+'">×</button></div>').join('')+'</div>':'<div class="empty">Nothing logged yet. Log a meal or tap a favorite above.</div>';
+  $('waterTag').textContent=d.water+' of '+CUPS;
+  $('cups').innerHTML=Array.from({length:CUPS},(_,i)=>'<button class="cup'+(i<d.water?' full':'')+'" data-cup="'+(i+1)+'" aria-label="Cup '+(i+1)+(i<d.water?' drunk':'')+'"></button>').join('');
+}
+function favorites(kind){
+  const seen=new Map();const dates=Object.keys(S.days).sort().reverse().slice(0,30);
+  for(const dt of dates)for(const m of (S.days[dt][kind]||[])){const key=String(m.name||'').trim().toLowerCase();if(!key)continue;if(!seen.has(key))seen.set(key,Object.assign({key,count:0},m));seen.get(key).count++;}
+  return [...seen.values()].sort((a,b)=>b.count-a.count).slice(0,8);
+}
+function renderTrain(){
+  const d=day(),imp=S.profile.units==='imperial',u=imp?'lb':'kg';
+  $('wLoadL').textContent='Load '+u;$('bwL').textContent='Weigh-in ('+u+')';
+  const favs=favorites('workouts');
+  $('workChips').innerHTML=favs.map(f=>'<button type="button" class="chip" data-wfav="'+esc(f.key)+'"><b>+</b> '+esc(f.name)+' <span class="muted num">'+f.sets+'×'+f.reps+(n(f.weight)?' @ '+f.weight:'')+'</span></button>').join('');
+  $('workList').innerHTML=d.workouts.length?'<div class="list">'+d.workouts.map(w=>'<div class="item"><div><div class="n">'+esc(w.name)+'</div><div class="m num">'+w.sets+' sets × '+w.reps+' reps'+(n(w.weight)?' @ '+w.weight+' '+u:'')+' · volume '+fmtK(w.sets*w.reps*n(w.weight))+'</div></div><div class="kc num">+'+(w.sets*XP.set)+'</div><button class="x" data-del-work="'+w.id+'" aria-label="Remove '+esc(w.name)+'">×</button></div>').join('')+'</div>':'<div class="empty">No training logged. Every set is +25 XP.</div>';
+  const es=[...S.weights.entries].sort((a,b)=>a.date<b.date?-1:1).filter(e=>e.date>=addDays(todayStr(),-30));
+  const todayE=S.weights.entries.find(e=>e.date===S.ui.date);
+  $('bw').placeholder=todayE?String(round(imp?todayE.kg*2.20462:todayE.kg,1)):(S.profile.weightKg?String(round(imp?S.profile.weightKg*2.20462:S.profile.weightKg,1)):'');
+  const svg=$('weightChart');
+  if(es.length<2){svg.innerHTML='<text x="300" y="80" text-anchor="middle" font-family="Nunito" font-weight="700" font-size="14" fill="var(--ink-soft)">Record two or more weigh-ins to see your trend</text>';$('weightNote').textContent=es.length===1?'One weigh-in so far: '+round(imp?es[0].kg*2.20462:es[0].kg,1)+' '+u:'';return;}
+  const vals=es.map(e=>imp?e.kg*2.20462:e.kg),mn=Math.min(...vals)-1,mx=Math.max(...vals)+1;
+  const X=i=>20+i*(560/(es.length-1)),Y=v=>135-((v-mn)/(mx-mn))*115;
+  const pts=vals.map((v,i)=>X(i)+','+Y(v)).join(' ');
+  svg.innerHTML='<line x1="20" y1="135" x2="580" y2="135" stroke="var(--rule)" stroke-width="2"/><line x1="20" y1="20" x2="580" y2="20" stroke="var(--rule)" stroke-width="1" stroke-dasharray="4 4"/>'
+   +'<polygon points="'+X(0)+',135 '+pts+' '+X(es.length-1)+',135" fill="var(--accent)" opacity=".15"/>'
+   +'<polyline points="'+pts+'" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linejoin="round"/>'
+   +vals.map((v,i)=>'<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="5" fill="var(--panel)" stroke="var(--ink)" stroke-width="3"/>').join('')
+   +'<text x="22" y="16" font-family="Nunito" font-weight="900" font-size="12" fill="var(--ink-soft)">'+round(mx-1,1)+' '+u+'</text><text x="22" y="148" font-family="Nunito" font-weight="900" font-size="12" fill="var(--ink-soft)">'+round(mn+1,1)+' '+u+'</text>';
+  const diff=vals[vals.length-1]-vals[0];
+  $('weightNote').textContent=es.length+' weigh-ins over 30 days · '+(diff>=0?'+':'')+round(diff,1)+' '+u+' since '+fmtDate(es[0].date);
+}
+function renderCrew(){
+  const c=crew(),qs=activeQuests();
+  $('crewTag').textContent=c.short;
+  if(!$('qCat').options.length)$('qCat').innerHTML=Object.entries(CATS).map(([k,v])=>'<option value="'+k+'">'+esc(v)+'</option>').join('');
+  const have=new Set(qs.map(q=>q.name.toLowerCase()));
+  $('questSuggest').innerHTML=SUGGEST.filter(s=>!have.has(s.name.toLowerCase())).map((s,i)=>'<button type="button" class="chip" data-suggest="'+i+'"><b>+</b> '+esc(s.name)+' <span class="muted">'+esc(mentorFor(s.cat).name)+'</span></button>').join('');
+  $('mentorList').innerHTML=Object.values(c.mentors).map(m=>{
+    const mine=qs.filter(q=>m.cats.includes(q.cat));
+    const items=mine.length?'<ul>'+mine.map(q=>'<li><span>'+esc(q.name)+(q.target>0?' <span class="muted num">'+fmtK(q.target)+' '+esc(q.unit)+'</span>':'')+'</span><span class="st">'+(liveStreak(q)?liveStreak(q)+'d streak · ':'')+(q.xp||20)+' XP <button class="x" data-del-quest="'+q.id+'" aria-label="Remove quest '+esc(q.name)+'">×</button></span></li>').join('')+'</ul>':(m.cats.length?'<div class="muted" style="font-size:13px;margin-top:4px">No quests yet. Covers: '+esc(m.cats.map(k=>CATS[k]).join(', '))+'.</div>':'<div class="muted" style="font-size:13px;margin-top:4px">Shows up when you level up.</div>');
+    return '<div class="mentor">'+ava(m.name,m.col,'')+'<div><div class="mn">'+esc(m.name)+'</div><div class="mr">'+esc(m.role)+'</div>'+items+'</div></div>';
+  }).join('');
+}
+function renderWeek(){
+  const cv=$('weekChart'),t=targets(),qs=activeQuests();
+  const dates=[];for(let i=6;i>=0;i--)dates.push(addDays(todayStr(),-i));
+  const data=dates.map(d=>{const dd=S.days[d];const tot=dd?totals(dd):{p:0,c:0,f:0};return {d,cal:kcal(tot),p:tot.p,meals:dd?dd.meals.length:0,sets:dd?dd.workouts.reduce((a,w)=>a+n(w.sets),0):0,q:dd?qs.filter(q=>questDone(q,Object.assign({quests:{}},dd))).length:0};});
+  const dpr=window.devicePixelRatio||1,W=cv.clientWidth||600,H=170;cv.width=W*dpr;cv.height=H*dpr;
+  const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,W,H);
+  const cs=getComputedStyle(document.documentElement),acc=cs.getPropertyValue('--accent').trim(),ink=cs.getPropertyValue('--ink').trim(),soft=cs.getPropertyValue('--ink-soft').trim(),rule=cs.getPropertyValue('--rule').trim(),good=cs.getPropertyValue('--good').trim();
+  const max=Math.max(t.cal*1.25,...data.map(x=>x.cal))*1.05,pad={l:8,r:8,t:14,b:26},cw=(W-pad.l-pad.r)/7,bh=H-pad.t-pad.b;
+  const Y=v=>pad.t+bh-(v/max)*bh;
+  ctx.strokeStyle=rule;ctx.lineWidth=1;[0.5,1].forEach(f=>{ctx.beginPath();ctx.moveTo(pad.l,Y(t.cal*f));ctx.lineTo(W-pad.r,Y(t.cal*f));ctx.stroke();});
+  ctx.setLineDash([6,4]);ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(pad.l,Y(t.cal));ctx.lineTo(W-pad.r,Y(t.cal));ctx.stroke();ctx.setLineDash([]);
+  ctx.font='900 10px Nunito';ctx.fillStyle=soft;ctx.textAlign='left';ctx.fillText(fmtK(t.cal)+' kcal target',pad.l+2,Y(t.cal)-4);
+  data.forEach((x,i)=>{
+    const bx=pad.l+i*cw+cw*0.2,bw=cw*0.6,y=Y(x.cal),h=pad.t+bh-y;
+    ctx.fillStyle=acc;ctx.strokeStyle=ink;ctx.lineWidth=2;
+    if(x.cal>0){ctx.beginPath();ctx.roundRect(bx,y,bw,h,[4,4,0,0]);ctx.fill();ctx.stroke();}
+    else{ctx.strokeStyle=rule;ctx.beginPath();ctx.roundRect(bx,pad.t+bh-3,bw,3,2);ctx.stroke();}
+    if(x.p>=t.protein){ctx.fillStyle=good;ctx.beginPath();ctx.arc(bx+bw/2,y-9,5,0,Math.PI*2);ctx.fill();ctx.strokeStyle=ink;ctx.stroke();}
+    ctx.fillStyle=x.d===S.ui.date?ink:soft;ctx.font=(x.d===todayStr()?'900':'700')+' 11px Nunito';ctx.textAlign='center';
+    const [yy,mm,dd]=x.d.split('-').map(Number);ctx.fillText(new Date(yy,mm-1,dd).toLocaleDateString(undefined,{weekday:'short'}),bx+bw/2,H-8);
+    if(x.cal>0){ctx.fillStyle=ink;ctx.font='900 10px Nunito';ctx.fillText(fmtK(x.cal),bx+bw/2,Math.max(pad.t+10,y-(x.p>=t.protein?20:4)));}
+  });
+  const logged=data.filter(x=>x.meals>0),avg=logged.length?logged.reduce((a,x)=>a+x.cal,0)/logged.length:0,avgP=logged.length?logged.reduce((a,x)=>a+x.p,0)/logged.length:0,sets=data.reduce((a,x)=>a+x.sets,0),qdone=data.reduce((a,x)=>a+x.q,0);
+  $('weekStats').innerHTML=stat(logged.length?fmtK(avg):'–','avg kcal / logged day')+stat(logged.length?Math.round(avgP)+'g':'–','avg protein')+stat(sets,'sets this week')+stat(qdone+(qs.length?' / '+qs.length*7:''),'quests done')+stat(data.filter(x=>x.p>=t.protein).length+' / 7','protein days')+stat(data.filter(x=>x.sets>0).length+' / 7','training days');
+  $('streakNum').textContent=S.profile.streak||0;$('streakLabel').textContent=(S.profile.streak||0)===1?'day on target':'days on target';
+  const allDays=Object.values(S.days),meals=allDays.reduce((a,d)=>a+d.meals.length,0),totalSets=allDays.reduce((a,d)=>a+d.workouts.reduce((b,w)=>b+n(w.sets),0),0),vol=allDays.reduce((a,d)=>a+d.workouts.reduce((b,w)=>b+n(w.sets)*n(w.reps)*n(w.weight),0),0);
+  $('lifeStats').innerHTML=stat(meals,'meals logged')+stat(fmtK(totalSets),'sets lifted')+stat(fmtK(vol),'total volume '+(S.profile.units==='imperial'?'lb':'kg'));
+}
+function stat(v,k){return '<div class="tgt"><div class="v num">'+v+'</div><div class="k">'+esc(k)+'</div></div>';}
+
+// ---------- Onboarding ----------
+function renderOnboard(){
+  applyCrew(CREWS[pickedCrew]);
+  $('crewPick').innerHTML=Object.entries(CREWS).map(([k,c])=>'<button type="button" class="crewcard" data-crew="'+k+'" aria-pressed="'+(k===pickedCrew)+'" style="--hc1:'+c.c1+';--hc2:'+c.c2+'"><span class="hn">'+esc(c.name)+'</span><span class="hs">'+esc(c.series)+'</span><span class="faces">'+Object.values(c.mentors).map(m=>ava(m.name,m.col,'sm')).join('')+'</span><span class="wm">'+c.emblem+'</span></button>').join('');
+  $('cancelProfile').hidden=!editing;$('saveProfile').textContent=editing?'Save changes':'Start training';
+  $('stamp').textContent=editing?'Settings':'Chapter 1';$('extraSettings').hidden=!editing;
+  $('installBtn').hidden=!installPrompt;
+  if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)$('installHint').textContent='You are running the installed app. Your log is saved on this phone; use Backup above to move it.';
+  previewTargets();
+}
+function readForm(){
+  const imp=$('pUnits').value==='imperial';
+  const h=n($('pHeight').value,175),w=n($('pWeight').value,75);
+  return {name:$('pName').value.trim().slice(0,24),crew:pickedCrew,units:$('pUnits').value,sex:$('pSex').value,age:Math.max(13,Math.min(99,Math.round(n($('pAge').value,28)))),heightCm:imp?h*2.54:h,weightKg:imp?w/2.20462:w,activity:n($('pAct').value,1.375),goal:$('pGoal').value};
+}
+function previewTargets(){const t=computeTargets(readForm());$('targetPreview').innerHTML=stat(fmtK(t.cal),'kcal / day')+stat(t.protein+'g','protein')+stat(t.carbs+'g','carbs')+stat(t.fat+'g','fat');}
+function fillForm(p){
+  const imp=p.units==='imperial';
+  $('pName').value=p.name||'';$('pUnits').value=p.units||'metric';$('pSex').value=p.sex||'m';$('pAge').value=p.age||28;
+  $('pHeight').value=round(imp?p.heightCm/2.54:p.heightCm,1);$('pWeight').value=round(imp?p.weightKg*2.20462:p.weightKg,1);
+  $('pAct').value=String(p.activity||1.375);$('pGoal').value=p.goal||'maintain';pickedCrew=CREWS[p.crew]?p.crew:'strawhats';unitLabels();
+}
+function unitLabels(){const imp=$('pUnits').value==='imperial';$('pHeightL').textContent=imp?'Height (in)':'Height (cm)';$('pWeightL').textContent=imp?'Weight (lb)':'Weight (kg)';}
+
+// ---------- Events ----------
+$('crewPick').addEventListener('click',e=>{const b=e.target.closest('[data-crew]');if(!b)return;pickedCrew=b.dataset.crew;renderOnboard();});
+$('profileForm').addEventListener('input',e=>{if(e.target.id==='pUnits'){const imp=$('pUnits').value==='imperial';const h=n($('pHeight').value),w=n($('pWeight').value);$('pHeight').value=round(imp?h/2.54:h*2.54,1);$('pWeight').value=round(imp?w*2.20462:w/2.20462,1);unitLabels();}previewTargets();});
+$('profileForm').addEventListener('submit',e=>{
+  e.preventDefault();const f=readForm(),prev=S.profile||{},first=!prev.createdAt;
+  S.profile=Object.assign({xp:0,streak:0,createdAt:Date.now()},prev,f);
+  if(first&&!S.weights.entries.length){S.weights.entries.push({date:todayStr(),kg:round(f.weightKg,1)});persist('weights',S.weights);}
+  if(first&&!activeQuests().length){S.quests.items=SUGGEST.slice(0,3).map(s=>Object.assign({id:uid(),streak:0,lastDone:null,created:Date.now()},s));persist('quests',S.quests);}
+  persist('profile',S.profile);editing=false;
+  const cap=captain();say(cap,first?fill("Welcome aboard, {name}! Your first orders are on the board.",{name:rookieName()}):'Log updated. Back to work!');
+  render();toast(first?'Welcome aboard!':'Saved');
+});
+$('cancelProfile').addEventListener('click',()=>{editing=false;render();});
+$('btnSettings').addEventListener('click',()=>{if(!S.profile)return;editing=true;fillForm(S.profile);$('backupBox').value='';$('backupNote').textContent='';render();window.scrollTo(0,0);});
+$('prevDay').addEventListener('click',()=>{S.ui.date=addDays(S.ui.date,-1);S.ui.flash=null;fetchDay(S.ui.date).then(render);render();});
+$('nextDay').addEventListener('click',()=>{S.ui.date=addDays(S.ui.date,1);S.ui.flash=null;fetchDay(S.ui.date).then(render);render();});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;S.ui.tab=b.dataset.tab;render();window.scrollTo({top:0});});
+$('questList').addEventListener('click',e=>{
+  const t=e.target.closest('[data-qtoggle],[data-qadd]');if(!t)return;
+  const id=t.dataset.qtoggle||t.dataset.qadd,q=activeQuests().find(x=>x.id===id);if(!q)return;const d=day();
+  if(t.dataset.qadd)setQuest(q,questValue(q,d)+n(t.dataset.step,1));
+  else setQuest(q,questDone(q,d)?0:(q.target>0?q.target:1));
+});
+$('questForm').addEventListener('submit',e=>{e.preventDefault();addQuest({name:$('qName').value,cat:$('qCat').value,target:$('qTarget').value,unit:$('qUnit').value,xp:$('qXp').value});$('qName').value='';$('qTarget').value='';$('qUnit').value='';toast('Quest added');});
+$('questSuggest').addEventListener('click',e=>{const b=e.target.closest('[data-suggest]');if(!b)return;const have=new Set(activeQuests().map(q=>q.name.toLowerCase()));const s=SUGGEST.filter(x=>!have.has(x.name.toLowerCase()))[+b.dataset.suggest];if(s)addQuest(s);});
+$('mentorList').addEventListener('click',e=>{const b=e.target.closest('[data-del-quest]');if(!b)return;const q=activeQuests().find(x=>x.id===b.dataset.delQuest);if(!q)return;q.archived=true;persist('quests',S.quests);render();});
+function addMeal(name,p,c,f){const d=day();d.meals.push({id:uid(),name,p:round(n(p),1),c:round(n(c),1),f:round(n(f),1),t:Date.now()});addXp(XP.meal);persist('day_'+d.date,d);S.ui.flash=null;checkAwards(d.date);render();}
+$('foodForm').addEventListener('submit',e=>{e.preventDefault();const nm=$('fName').value.trim();if(!nm)return;addMeal(nm,$('fP').value,$('fC').value,$('fF').value);['fName','fP','fC','fF'].forEach(i=>$(i).value='');$('fName').focus();});
+$('favChips').addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(!b)return;const f=favorites('meals').find(x=>x.key===b.dataset.fav);if(f)addMeal(f.name,f.p,f.c,f.f);});
+$('mealList').addEventListener('click',e=>{const b=e.target.closest('[data-del-meal]');if(!b)return;const d=day();d.meals=d.meals.filter(m=>m.id!==b.dataset.delMeal);persist('day_'+d.date,d);recomputeStreak();render();});
+$('cups').addEventListener('click',e=>{const b=e.target.closest('[data-cup]');if(!b)return;const d=day(),k=parseInt(b.dataset.cup,10);d.water=d.water===k?k-1:k;if(d.water>=CUPS&&!d.awards.water){const m=mentorFor('health');say(m,m.water);}persist('day_'+d.date,d);checkAwards(d.date);render();});
+function addWork(name,sets,reps,weight){const d=day();sets=Math.max(1,Math.round(n(sets,1)));d.workouts.push({id:uid(),name,sets,reps:Math.max(1,Math.round(n(reps,1))),weight:round(n(weight),1),t:Date.now()});addXp(XP.set*sets);persist('day_'+d.date,d);const m=mentorFor('strength');say(m,m.workout);checkAwards(d.date);render();toast('+'+(XP.set*sets)+' XP  '+name);}
+$('workForm').addEventListener('submit',e=>{e.preventDefault();const nm=$('wName').value.trim();if(!nm)return;addWork(nm,$('wSets').value,$('wReps').value,$('wLoad').value);$('wName').value='';$('wLoad').value='';$('wName').focus();});
+$('workChips').addEventListener('click',e=>{const b=e.target.closest('[data-wfav]');if(!b)return;const f=favorites('workouts').find(x=>x.key===b.dataset.wfav);if(f)addWork(f.name,f.sets,f.reps,f.weight);});
+$('workList').addEventListener('click',e=>{const b=e.target.closest('[data-del-work]');if(!b)return;const d=day();d.workouts=d.workouts.filter(w=>w.id!==b.dataset.delWork);persist('day_'+d.date,d);render();});
+$('saveBw').addEventListener('click',()=>{const v=n($('bw').value);if(!v)return;const imp=S.profile.units==='imperial',kg=round(imp?v/2.20462:v,2);S.weights.entries=S.weights.entries.filter(e=>e.date!==S.ui.date);S.weights.entries.push({date:S.ui.date,kg});S.weights.entries=S.weights.entries.slice(-400);if(S.ui.date===todayStr()){S.profile.weightKg=kg;persist('profile',S.profile);}persist('weights',S.weights);addXp(XP.weigh);const m=mentorFor('health');say(m,m.weigh);$('bw').value='';render();toast('+'+XP.weigh+' XP  Weigh-in recorded');});
+
+// Backup
+function backupText(){return JSON.stringify(Object.assign({app:'herotracker',v:1,exported:new Date().toISOString()},snapshot()));}
+$('copyBackup').addEventListener('click',async()=>{const txt=backupText();try{await navigator.clipboard.writeText(txt);$('backupNote').textContent='Copied. Paste it into the app on your other device.';}catch(e){$('backupBox').value=txt;$('backupBox').select();$('backupNote').textContent='Copy blocked here. The text is shown below: select it and copy.';}});
+$('showBackup').addEventListener('click',()=>{$('backupBox').value=backupText();$('backupBox').select();$('backupNote').textContent='Select all and copy.';});
+$('restoreBackup').addEventListener('click',()=>{
+  let o;try{o=JSON.parse($('backupBox').value);}catch(e){$('backupNote').textContent='That is not a backup. Paste the whole text, starting with {.';return;}
+  if(!o||o.app!=='herotracker'||!o.profile){$('backupNote').textContent='That is not a Hero tracker backup.';return;}
+  loadInto(o);persist('profile',S.profile);persist('weights',S.weights);persist('quests',S.quests);Object.keys(S.days).forEach(d=>persist('day_'+d,S.days[d]));
+  editing=false;recomputeStreak();render();toast('Backup restored');
+});
+// Install prompt (Android / desktop Chrome)
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if(editing)renderOnboard();});
+$('installBtn').addEventListener('click',async()=>{if(!installPrompt)return;try{installPrompt.prompt();await installPrompt.userChoice;}catch(e){}installPrompt=null;renderOnboard();});
+window.addEventListener('resize',()=>{if(S.profile&&S.ui.tab==='week')renderWeek();});
+document.fonts&&document.fonts.ready.then(()=>{if(S.profile&&!editing)renderWeek();});
+setInterval(()=>{if(S.profile&&!editing&&S.ui.flash&&S.ui.flash.until<Date.now()){S.ui.flash=null;renderBanner();}},3000);
+
+// ---------- Boot ----------
+function start(hot){
+  loadLocal();
+  if(hot&&hot.ui){S.ui.date=hot.ui.date||S.ui.date;S.ui.tab=hot.ui.tab||S.ui.tab;}
+  if(S.ui.date>addDays(todayStr(),1))S.ui.date=todayStr();
+  if(S.profile)recomputeStreak();
+  render();
+  initCloud();
+  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!window.claude){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+}
+try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>({ui:{date:S.ui.date,tab:S.ui.tab}}));}catch(e){}
+(window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
+})();
+</script>
+</body>
+</html>
