@@ -1,6 +1,6 @@
 // Hero tracker offline cache. Bump CACHE when index.html changes.
-const CACHE = 'herotracker-v8';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+const CACHE = 'herotracker-v9';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './foods.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
