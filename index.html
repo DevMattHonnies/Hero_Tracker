@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hero tracker</title>
-<meta name="claude:search" content="An anime-themed fitness, macro and daily habit tracker where you play a rookie who joins the Straw Hat Pirates or U.A. Class 1-A. Crew members like Luffy, Zoro, Sanji, Franky, Robin, Chopper, Deku, Bakugo, Kirishima, Uraraka and Iida assign daily quests and shout pump-up lines such as push-ups, reading or Japanese practice, and cheer you on. Search a built-in food database with serving sizes, build and save meals, log water, workouts and weight, earn XP, ranks and feats, drawn in a bold manga style with halftone dots and speech bubbles. Also a calorie counter, gym log, habit tracker or shonen RPG progress app.">
+<meta name="claude:search" content="An anime-themed fitness, macro and daily habit tracker where you play a rookie who joins the Straw Hat Pirates or U.A. Class 1-A. Crew members like Luffy, Zoro, Sanji, Franky, Robin, Chopper, Deku, Bakugo, Kirishima, Uraraka and Iida assign daily quests and shout pump-up lines such as push-ups, reading or Japanese practice, and cheer you on. Search a built-in food database with serving sizes, build and save meals, log water, workouts and weight, earn XP and five RPG stats across a 66-day arc with optional hard mode, ranks and feats, drawn in a bold manga style with halftone dots and speech bubbles. Also a calorie counter, gym log, habit tracker or shonen RPG progress app.">
 <meta name="theme-color" content="#17120f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -274,6 +274,24 @@ section[hidden],.tabs[hidden],[hidden]{display:none}
 .opt{border:2px solid var(--ink);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:900;background:var(--panel)}
 .opt[aria-pressed="true"]{background:var(--ink);color:var(--accent-2)}
 .ftin{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+/* Character sheet, arc */
+.sheet{display:grid;grid-template-columns:260px 1fr;gap:12px;align-items:center;margin-top:10px}
+@media (max-width:520px){.sheet{grid-template-columns:1fr;justify-items:center}}
+#radar{width:260px;height:230px;max-width:100%}
+.statrows{display:grid;gap:6px;width:100%}
+.strow{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center}
+.strow .rk{font-family:var(--display);font-size:22px;letter-spacing:.03em;text-align:center;color:var(--accent);-webkit-text-stroke:.6px var(--ink)}
+.strow .sb{height:10px;border:2px solid var(--ink);border-radius:999px;background:var(--panel);overflow:hidden}
+.strow .sb i{display:block;height:100%;background:var(--accent)}
+.strow .sn{font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.strow .sv{font-size:12px;font-weight:900;color:var(--ink-soft)}
+.arctrack{position:relative;height:16px;border:3px solid var(--ink);border-radius:999px;background:var(--panel);margin-top:10px;box-shadow:2px 2px 0 var(--ink)}
+.arctrack i{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(90deg,var(--accent) 0 10px,color-mix(in srgb,var(--accent) 75%,#000) 10px 12px);border-radius:999px}
+.arctrack b{position:absolute;top:-7px;width:14px;height:24px;margin-left:-7px;border:3px solid var(--ink);border-radius:4px;background:var(--panel);transform:rotate(45deg) scale(.75)}
+.arctrack b.hit{background:var(--accent-2)}
+.arcms{display:flex;justify-content:space-between;font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-top:4px}
+.arcstage{font-family:var(--display);font-size:24px;letter-spacing:.03em;margin-top:8px}
+.hardpill{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;background:var(--bad);color:#fff;padding:2px 8px;border-radius:4px;margin-left:6px}
 /* Training plan */
 .session{display:grid;gap:6px;margin-top:12px}
 .ex{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:8px 10px;border:2px solid var(--ink);border-radius:10px;background:var(--panel);box-shadow:2px 2px 0 var(--ink)}
@@ -467,6 +485,16 @@ section[hidden],.tabs[hidden],[hidden]{display:none}
         <div class="field"><label for="pGoal">Goal</label><select id="pGoal">
           <option value="cut">Cut (lose fat)</option><option value="maintain" selected>Maintain</option><option value="bulk">Bulk (build muscle)</option></select></div>
       </div>
+      <h2 style="margin-top:22px">Quick self-check <span class="tag">stats</span></h2>
+      <p class="muted" style="font-size:13px;margin:6px 0 0">Honest answers set your starting stats and pick your first orders. 1 is "barely", 5 is "already strong".</p>
+      <div class="grid2" style="margin-top:10px" id="assessBox">
+        <div class="field"><label for="aStr">Strength · lifting, push-ups</label><select id="aStr"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+        <div class="field"><label for="aVit">Vitality · food, water, sleep</label><select id="aVit"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+        <div class="field"><label for="aWis">Wisdom · reading, study, language</label><select id="aWis"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+        <div class="field"><label for="aDis">Discipline · routine, chores, showing up</label><select id="aDis"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+        <div class="field"><label for="aSpi">Spirit · energy, cardio, motivation</label><select id="aSpi"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+        <div class="field"><label for="pHard">Hard mode</label><select id="pHard"><option value="0">Off</option><option value="1">On · missed orders cost 10 XP each</option></select></div>
+      </div>
       <div class="targets" id="targetPreview"></div>
       <p class="muted" style="font-size:13px;margin:10px 0 0">Calories use the Mifflin-St Jeor estimate times your activity, then minus 500 for a cut or plus 300 for a bulk. Protein is set per kilo of body weight, fat at a quarter of calories, carbs fill the rest.</p>
       <div class="row" style="margin-top:14px;justify-content:flex-end">
@@ -521,6 +549,11 @@ section[hidden],.tabs[hidden],[hidden]{display:none}
       <div class="card">
         <h2>Orders from the crew <span class="tag" id="questTag">0 of 0</span></h2>
         <div class="quests" id="questList"></div>
+      </div>
+
+      <div class="card" id="arcCard">
+        <h2>Reset arc <span class="tag" id="arcTag">Day 1 of 66</span></h2>
+        <div id="arcBody"></div>
       </div>
 
       <div class="card">
@@ -622,6 +655,11 @@ section[hidden],.tabs[hidden],[hidden]{display:none}
     </section>
 
     <section id="tab-week" class="stack" hidden>
+      <div class="card">
+        <h2>Character sheet <span class="tag" id="sheetTag">rank E</span></h2>
+        <div class="sheet"><canvas id="radar" width="220" height="220" aria-label="Your five stats as a radar chart"></canvas><div class="statrows" id="statRows"></div></div>
+        <p class="muted" style="font-size:12px;font-weight:700;margin:8px 0 0">Strength grows from sets and strength orders. Vitality from meals, water and weigh-ins. Wisdom from study and language. Discipline from chores, full boards and plan sessions. Spirit from cardio, hype and legendary days.</p>
+      </div>
       <div class="card">
         <h2>This week <span class="tag">7 days</span></h2>
         <canvas id="weekChart" width="600" height="170" aria-label="Calories per day for the last seven days against your target"></canvas>
@@ -816,6 +854,11 @@ const SUGGEST=[
   {name:'Tidy the room',cat:'habit',target:0,unit:'',xp:15}
 ];
 const RANK_LEVELS=[1,3,6,10,15,22];
+const STATS={str:'Strength',vit:'Vitality',wis:'Wisdom',dis:'Discipline',spi:'Spirit'};
+const STAT_RANKS=[[0,'E'],[12,'D'],[30,'C'],[60,'B'],[120,'A'],[240,'S']];
+const CAT_STAT={strength:'str',general:'spi',study:'wis',language:'wis',habit:'dis',nutrition:'vit',health:'vit'};
+const ARC_DAYS=66,ARC_MS=[7,21,44,66],ARC_XP={7:100,21:200,44:300,66:600};
+const ARC_STAGES={strawhats:['East Blue','Grand Line','New World','Laugh Tale'],ua:['Entrance exam','Sports festival','Internship','Final exam']};
 const XP={meal:10,set:25,protein:50,all:100,water:30,weigh:15,quests:75,legend:200};
 const CUPS=8;
 
@@ -846,7 +889,7 @@ function captain(){const c=crew();return c.mentors[c.captain];}
 function hashStr(str){let h=0;for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0;return h;}
 function mentorFor(cat,seed,key){const c=crew();let list=Object.values(c.mentors).filter(m=>m.cats.includes(cat)&&(!key||m[key]));if(!list.length&&key)list=Object.values(c.mentors).filter(m=>m[key]);if(!list.length)return captain();return list[hashStr(String(seed==null?S.ui.date:seed))%list.length];}
 function mentorForQuest(q,date){return mentorFor(q.cat,q.id+(date||S.ui.date));}
-function pumpUp(){const c=crew(),list=Object.values(c.mentors).filter(m=>m.pump&&m.pump.length);const m=list[Math.floor(Math.random()*list.length)];say(m,fill(m.pump[Math.floor(Math.random()*m.pump.length)],{name:rookieName()}),'cheer');S.ui.flash.until=Date.now()+12000;S.ui.act.until=Date.now()+12000;powAvatar();renderBanner();}
+function pumpUp(){addStat('spi',1);const c=crew(),list=Object.values(c.mentors).filter(m=>m.pump&&m.pump.length);const m=list[Math.floor(Math.random()*list.length)];say(m,fill(m.pump[Math.floor(Math.random()*m.pump.length)],{name:rookieName()}),'cheer');S.ui.flash.until=Date.now()+12000;S.ui.act.until=Date.now()+12000;powAvatar();renderBanner();}
 function rookieName(){return (S.profile&&S.profile.name)||'Rookie';}
 
 // ---------- Targets ----------
@@ -923,7 +966,7 @@ async function initCloud(){
     for(const k of [...store.pending.keys()])flush(k);
     saveLocal();
     setSync('cloud','Synced');
-    render();
+    applyHardMode();checkArc();render();
   }catch(e){clearTimeout(timer);setSync('local','Local');}
 }
 
@@ -948,7 +991,7 @@ function setQuest(q,value){
   if(q.target>0)d.quests[q.id]=Math.max(0,Math.min(q.target,value));else d.quests[q.id]=value?1:0;
   const now=questDone(q,d);
   bumpStreak(q,d.date,now,was);
-  if(now&&!was){addXp(q.xp||20);const m=mentorForQuest(q);say(m,pick(m.done,seedOf()+q.id.length),ACT_FOR[q.cat]||'cheer');toast('+'+(q.xp||20)+' XP  '+q.name);S.ui.justDone=q.id;powAvatar();}else S.ui.justDone=null;
+  if(now&&!was){addXp(q.xp||20);addStat(CAT_STAT[q.cat]||'spi',3);const m=mentorForQuest(q);say(m,pick(m.done,seedOf()+q.id.length),ACT_FOR[q.cat]||'cheer');toast('+'+(q.xp||20)+' XP  '+q.name);S.ui.justDone=q.id;powAvatar();}else S.ui.justDone=null;
   persist('day_'+d.date,d);persist('quests',S.quests);
   checkAwards(d.date);render();
 }
@@ -967,15 +1010,38 @@ function checkAwards(date){
   const d=day(date),t=targets(),tot=totals(d),cal=kcal(tot),f=crew().feats,qs=activeQuests();
   const earned=[];
   const within=v=>v>=0.9&&v<=1.1;
-  if(!d.awards.workout&&d.workouts.length){d.awards.workout=true;earned.push([0,f[0]]);}
-  if(!d.awards.protein&&tot.p>=t.protein){d.awards.protein=true;earned.push([XP.protein,f[1]]);}
-  if(!d.awards.all&&d.meals.length&&within(cal/t.cal)&&tot.p>=t.protein&&within(tot.f/t.fat)&&within(tot.c/t.carbs)){d.awards.all=true;earned.push([XP.all,f[2]]);}
-  if(!d.awards.quests&&qs.length&&qs.every(q=>questDone(q,d))){d.awards.quests=true;earned.push([XP.quests,f[3]]);say(captain(),captain().allDone);}
-  if(!d.awards.water&&d.water>=CUPS){d.awards.water=true;earned.push([XP.water,'Hydrated']);}
-  if(d.awards.workout&&d.awards.all&&d.awards.quests&&!d.awards.legend){d.awards.legend=true;earned.push([XP.legend,f[4]]);}
+  if(!d.awards.workout&&d.workouts.length){d.awards.workout=true;earned.push([0,f[0]]);addStat('str',2);}
+  if(!d.awards.protein&&tot.p>=t.protein){d.awards.protein=true;earned.push([XP.protein,f[1]]);addStat('vit',2);}
+  if(!d.awards.all&&d.meals.length&&within(cal/t.cal)&&tot.p>=t.protein&&within(tot.f/t.fat)&&within(tot.c/t.carbs)){d.awards.all=true;earned.push([XP.all,f[2]]);addStat('vit',4);}
+  if(!d.awards.quests&&qs.length&&qs.every(q=>questDone(q,d))){d.awards.quests=true;earned.push([XP.quests,f[3]]);addStat('dis',4);say(captain(),captain().allDone);}
+  if(!d.awards.water&&d.water>=CUPS){d.awards.water=true;earned.push([XP.water,'Hydrated']);addStat('vit',3);}
+  if(d.awards.workout&&d.awards.all&&d.awards.quests&&!d.awards.legend){d.awards.legend=true;earned.push([XP.legend,f[4]]);addStat('spi',5);}
   earned.forEach(([xp,name],i)=>{addXp(xp);setTimeout(()=>toast((xp?'+'+xp+' XP  ':'')+name),i*900);});
   if(earned.length)persist('day_'+d.date,d);
   recomputeStreak();
+}
+function stats(){const p=S.profile;if(!p.stats)p.stats={str:0,vit:0,wis:0,dis:0,spi:0};return p.stats;}
+function addStat(k,v){if(!S.profile||!STATS[k]||!v)return;const st=stats();st[k]=Math.max(0,(st[k]||0)+v);persist('profile',S.profile);}
+function statRank(v){let r='E';STAT_RANKS.forEach(([t,l])=>{if(v>=t)r=l;});return r;}
+function statNext(v){for(const [t] of STAT_RANKS)if(v<t)return t;return null;}
+function overallRank(){const st=stats();const total=Object.values(STATS).length;const idx=Object.keys(STATS).reduce((a,k)=>a+STAT_RANKS.findIndex(([t,l])=>l===statRank(st[k]||0)),0)/total;return STAT_RANKS[Math.round(idx)][1];}
+function arc(){const p=S.profile;if(!p.arc)p.arc={start:p.createdAt?todayStr(new Date(p.createdAt)):todayStr(),n:1,ms:[],done:0};return p.arc;}
+function arcDay(date){return daysSince(arc().start,date||todayStr())+1;}
+function arcStage(d){const names=ARC_STAGES[S.profile.crew]||ARC_STAGES.strawhats;return names[Math.min(3,Math.max(0,Math.floor((d-1)/16.5)))];}
+function checkArc(){
+  const p=S.profile;if(!p)return;const a=arc(),d=arcDay();if(d<1)return;
+  ARC_MS.forEach(ms=>{if(d>=ms&&!a.ms.includes(ms)){a.ms.push(ms);addXp(ARC_XP[ms]);addStat('dis',4);const cap=captain();say(cap,ms===66?fill("Sixty-six days, {name}. That's not a streak, that's who you are now.",{name:rookieName()}):fill("Day {n} of the arc! The crew's noticed. Keep going, {name}.",{n:ms,name:rookieName()}),'cheer');setTimeout(()=>toast('+'+ARC_XP[ms]+' XP  Day '+ms+' milestone'),600);}});
+  persist('profile',p);
+}
+function startNextArc(){const a=arc();a.done=(a.done||0)+1;a.n=(a.n||1)+1;a.start=todayStr();a.ms=[];persist('profile',S.profile);say(captain(),'New arc. Same crew, stronger rookie.','cheer');render();toast('Arc '+a.n+' begins');}
+function applyHardMode(){
+  const p=S.profile;if(!p)return;const today=todayStr();const last=p.lastSeen||today;
+  if(p.hard&&last<today){
+    let missed=0;const dt=addDays(today,-1);const dd=S.days[dt];
+    if(dd&&dt>=last){activeQuests().forEach(q=>{if(q.created&&todayStr(new Date(q.created))<=dt&&!questDone(q,dd))missed++;});}
+    if(missed){const pen=missed*10;p.xp=Math.max(0,(p.xp||0)-pen);const m=mentorFor('habit',Date.now(),'done');say(m,fill("{n} missed orders yesterday. That's {x} XP gone. Hard mode doesn't forget.",{n:missed,x:pen}),'sad');setTimeout(()=>toast('-'+pen+' XP  hard mode'),800);}
+  }
+  p.lastSeen=today;persist('profile',p);
 }
 function addXp(x){if(!S.profile)return;const before=level(S.profile.xp||0);S.profile.xp=(S.profile.xp||0)+x;const after=level(S.profile.xp);
   if(after>before){const c=crew(),m=c.mentors.allmight||captain(),rank=c.ranks[rankIdx(after)],newRank=rankIdx(after)>rankIdx(before);setTimeout(()=>{say(m,fill(m.levelUp,{rank,name:rookieName()}));S.ui.flash.until=Date.now()+14000;showLevelUp(after,rank,newRank,m);render();},900);}
@@ -1044,7 +1110,31 @@ function render(){
   document.querySelectorAll('#tabs [role=tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===S.ui.tab)));
   ['today','train','crew','week'].forEach(t=>$('tab-'+t).hidden=t!==S.ui.tab);
   if(render.lastTab!==S.ui.tab){const sec=$('tab-'+S.ui.tab);sec.classList.remove('enter');void sec.offsetWidth;sec.classList.add('enter');render.lastTab=S.ui.tab;}
-  renderBanner();renderDate();renderQuests();renderToday();renderTrain();renderPlan();renderCrew();renderWeek();
+  renderBanner();renderDate();renderQuests();renderArc();renderToday();renderTrain();renderPlan();renderCrew();renderSheet();renderWeek();
+}
+function renderArc(){
+  const a=arc(),d=arcDay(S.ui.date),n=Math.min(ARC_DAYS,Math.max(0,d));
+  $('arcTag').textContent=d>ARC_DAYS?'complete':'Day '+Math.max(1,d)+' of '+ARC_DAYS;
+  let html='<div class="arcstage">'+esc(arcStage(Math.max(1,Math.min(ARC_DAYS,d))))+(S.profile.hard?'<span class="hardpill">Hard mode</span>':'')+'</div>';
+  html+='<div class="arctrack" aria-hidden="true"><i style="width:'+(n/ARC_DAYS*100).toFixed(1)+'%"></i>'+ARC_MS.map(ms=>'<b style="left:'+(ms/ARC_DAYS*100).toFixed(1)+'%" class="'+(a.ms.includes(ms)?'hit':'')+'"></b>').join('')+'</div><div class="arcms"><span>Day 7</span><span>Day 21</span><span>Day 44</span><span>Day 66</span></div>';
+  if(d>ARC_DAYS)html+='<div class="notice">Arc '+(a.n||1)+' complete: 66 days on the board. Start the next arc to keep the milestones coming.</div><div class="row" style="margin-top:10px"><button type="button" class="btn primary" id="nextArc">Start arc '+((a.n||1)+1)+'</button></div>';
+  else{const isMs=ARC_MS.includes(d),next=ARC_MS.find(ms=>ms>d)||66;html+='<p class="muted" style="font-size:13px;margin:8px 0 0">'+(isMs?'Milestone day: +'+ARC_XP[d]+' XP banked. ':'')+(next>d?'Next milestone in '+(next-d)+' day'+(next-d===1?'':'s')+' (+'+ARC_XP[next]+' XP). ':'')+((a.done||0)?(a.done)+' arc'+(a.done>1?'s':'')+' completed. ':'')+'Sixty-six days is roughly how long a new habit takes to feel automatic.</p>';}
+  $('arcBody').innerHTML=html;
+}
+function renderSheet(){
+  const st=stats(),keys=Object.keys(STATS);
+  $('sheetTag').textContent='rank '+overallRank();
+  $('statRows').innerHTML=keys.map(k=>{const v=st[k]||0,nx=statNext(v),prev=[...STAT_RANKS].reverse().find(([t])=>v>=t)[0],pct=nx?((v-prev)/(nx-prev))*100:100;return '<div class="strow"><span class="rk">'+statRank(v)+'</span><div><div class="sn">'+esc(STATS[k])+'</div><div class="sb"><i style="width:'+pct.toFixed(0)+'%"></i></div></div><span class="sv num">'+v+(nx?' / '+nx:'')+'</span></div>';}).join('');
+  const cv=$('radar');const dpr=window.devicePixelRatio||1,Wd=260,Hd=230;cv.width=Wd*dpr;cv.height=Hd*dpr;const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,Wd,Hd);
+  const cs=getComputedStyle(document.documentElement),acc=cs.getPropertyValue('--accent').trim(),ink=cs.getPropertyValue('--ink').trim(),rule=cs.getPropertyValue('--rule').trim(),soft=cs.getPropertyValue('--ink-soft').trim();
+  const cx=122,cy=120,R=74,N=keys.length,ang=i=>-Math.PI/2+i*2*Math.PI/N;
+  const scale=v=>Math.min(1,Math.log10(1+v)/Math.log10(1+240));
+  ctx.strokeStyle=rule;ctx.lineWidth=1;[.25,.5,.75,1].forEach(f=>{ctx.beginPath();for(let i=0;i<N;i++){const x=cx+Math.cos(ang(i))*R*f,y=cy+Math.sin(ang(i))*R*f;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.closePath();ctx.stroke();});
+  for(let i=0;i<N;i++){ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(ang(i))*R,cy+Math.sin(ang(i))*R);ctx.stroke();}
+  ctx.beginPath();keys.forEach((k,i)=>{const r=R*Math.max(.06,scale(st[k]||0));const x=cx+Math.cos(ang(i))*r,y=cy+Math.sin(ang(i))*r;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.closePath();
+  ctx.fillStyle=acc;ctx.globalAlpha=.35;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=ink;ctx.lineWidth=2.5;ctx.stroke();
+  keys.forEach((k,i)=>{const r=R*Math.max(.06,scale(st[k]||0));ctx.beginPath();ctx.arc(cx+Math.cos(ang(i))*r,cy+Math.sin(ang(i))*r,4,0,Math.PI*2);ctx.fillStyle=acc;ctx.fill();ctx.stroke();
+    const lx=cx+Math.cos(ang(i))*(R+16),ly=cy+Math.sin(ang(i))*(R+16);ctx.fillStyle=soft;ctx.font='900 10px Nunito';ctx.textAlign=Math.abs(Math.cos(ang(i)))<.2?'center':(Math.cos(ang(i))>0?'left':'right');ctx.textBaseline='middle';ctx.fillText(STATS[k].toUpperCase(),lx,ly);});
 }
 function ava(who,col,cls){return '<div class="ava '+(cls||'')+'" style="--av:'+esc(col)+'" aria-hidden="true">'+esc(who.slice(0,1))+'</div>';}
 function mentorAva(m,cls){if(!m||!m.av)return ava(m?m.name:'?',m?m.col:'#555',cls);return '<div class="ava face '+(cls||'')+'" style="--av:'+esc(m.col)+'" title="'+esc(m.name)+'">'+avatarSVG(m.av,1,m.col,{raw:true,portrait:true,label:m.name})+'</div>';}
@@ -1052,7 +1142,7 @@ function mentorByName(name){return Object.values(crew().mentors).find(m=>m.name=
 function renderBanner(){
   const c=crew(),p=S.profile,xp=p.xp||0,l=level(xp),lo=xpForLevel(l),hi=xpForLevel(l+1);
   const actNow=currentAct();if(p.avatar&&(renderBanner.key!==actNow+'|'+l+'|'+JSON.stringify(p.avatar)+c.c1)){$('emblem').innerHTML=avatarSVG(p.avatar,l,c.c1,{act:actNow});renderBanner.key=actNow+'|'+l+'|'+JSON.stringify(p.avatar)+c.c1;}if(!p.avatar)$('emblem').textContent=c.emblem;$('actTag').textContent=ACTS[actNow]==='Idle'?'':ACTS[actNow];$('heroName').textContent=rookieName();
-  $('rankName').textContent=c.ranks[rankIdx(l)]+' · '+c.short;
+  $('rankName').textContent=c.ranks[rankIdx(l)]+' · '+c.short+' · rank '+overallRank();
   $('xpFill').style.width=Math.min(100,((xp-lo)/(hi-lo))*100)+'%';
   $('lvl').textContent='Level '+l;$('xpText').textContent=fmtK(xp)+' / '+fmtK(hi)+' XP';
   const d=day(),on=[!!d.awards.workout,!!d.awards.protein,!!d.awards.all,!!d.awards.quests,!!d.awards.legend];
@@ -1297,7 +1387,7 @@ $('sessionBody').addEventListener('click',e=>{
   const b=e.target.closest('[data-exlog],#logSession,#pumpBtn');if(!b)return;
   if(b.id==='pumpBtn'){pumpUp();toast(S.ui.flash.who+' says GO');window.scrollTo({top:0,behavior:'smooth'});return;}
   if(b.id==='logSession'){const ses=sessionFor(S.ui.date);if(!ses||ses.rest)return;const d=day();const inputs={};document.querySelectorAll('[data-exload]').forEach(i=>inputs[i.dataset.exload]=i.value);
-    ses.day.exercises.forEach((ex,j)=>{if(!exLogged(ex,d)){d.planDay=ses.idx;d.workouts.push({id:uid(),name:ex.name,sets:ex.sets||1,reps:firstNum(ex.reps)||1,weight:round(n(inputs[j],n(ex.load)||lastLoad(ex.name)),1),t:Date.now()});addXp(XP.set*(ex.sets||1));}});
+    ses.day.exercises.forEach((ex,j)=>{if(!exLogged(ex,d)){d.planDay=ses.idx;d.workouts.push({id:uid(),name:ex.name,sets:ex.sets||1,reps:firstNum(ex.reps)||1,weight:round(n(inputs[j],n(ex.load)||lastLoad(ex.name)),1),t:Date.now()});addXp(XP.set*(ex.sets||1));addStat('str',Math.min(6,ex.sets||1));}});addStat('dis',3);
     persist('day_'+d.date,d);const m=mentorFor('strength',Date.now(),'done');say(m,pick(m.done,seedOf()),'lift');powAvatar();checkAwards(d.date);render();toast('Session logged');return;}
   const j=+b.dataset.exlog;const inp=document.querySelector('[data-exload="'+j+'"]');logExercise(j,inp&&inp.value!==''?n(inp.value):null);
 });
@@ -1523,7 +1613,8 @@ function renderOnboard(){
 function readForm(){
   const imp=$('pUnits').value==='imperial';
   const h=imp?(n($('pFt').value,5)*12+n($('pIn').value,9))*2.54:n($('pHeight').value,175),w=n($('pWeight').value,75);
-  return {name:$('pName').value.trim().slice(0,24),crew:pickedCrew,avatar:avatarDraft,units:$('pUnits').value,sex:$('pSex').value,age:Math.max(13,Math.min(99,Math.round(n($('pAge').value,28)))),heightCm:h,weightKg:imp?w/2.20462:w,activity:n($('pAct').value,1.375),goal:$('pGoal').value};
+  const assess={str:+$('aStr').value,vit:+$('aVit').value,wis:+$('aWis').value,dis:+$('aDis').value,spi:+$('aSpi').value};
+  return {name:$('pName').value.trim().slice(0,24),crew:pickedCrew,avatar:avatarDraft,assess,hard:$('pHard').value==='1',units:$('pUnits').value,sex:$('pSex').value,age:Math.max(13,Math.min(99,Math.round(n($('pAge').value,28)))),heightCm:h,weightKg:imp?w/2.20462:w,activity:n($('pAct').value,1.375),goal:$('pGoal').value};
 }
 function setImperialHeight(cm){const tot=cm/2.54;let ft=Math.floor(tot/12),inch=Math.round((tot-ft*12)*2)/2;if(inch>=12){ft++;inch=0;}$('pFt').value=ft;$('pIn').value=inch;}
 function previewTargets(){const t=computeTargets(readForm());$('targetPreview').innerHTML=stat(fmtK(t.cal),'kcal / day')+stat(t.protein+'g','protein')+stat(t.carbs+'g','carbs')+stat(t.fat+'g','fat');}
@@ -1532,6 +1623,7 @@ function fillForm(p){
   $('pName').value=p.name||'';$('pUnits').value=p.units||'metric';$('pSex').value=p.sex||'m';$('pAge').value=p.age||28;
   $('pHeight').value=round(p.heightCm,1);setImperialHeight(p.heightCm);$('pWeight').value=round(imp?p.weightKg*2.20462:p.weightKg,1);
   $('pAct').value=String(p.activity||1.375);$('pGoal').value=p.goal||'maintain';pickedCrew=CREWS[p.crew]?p.crew:'strawhats';avatarDraft=normalizeAvatar(p.avatar);unitLabels();
+  const as=p.assess||{};[['aStr','str'],['aVit','vit'],['aWis','wis'],['aDis','dis'],['aSpi','spi']].forEach(([id,k])=>{$(id).value=String(as[k]||3);});$('pHard').value=p.hard?'1':'0';
 }
 function unitLabels(){const imp=$('pUnits').value==='imperial';$('pHeightL').textContent=imp?'Height (ft / in)':'Height (cm)';$('pHeight').hidden=imp;$('pHeightImp').hidden=!imp;$('pWeightL').textContent=imp?'Weight (lb)':'Weight (kg)';}
 
@@ -1542,13 +1634,19 @@ $('profileForm').addEventListener('submit',e=>{
   e.preventDefault();const f=readForm(),prev=S.profile||{},first=!prev.createdAt;
   S.profile=Object.assign({xp:0,streak:0,createdAt:Date.now()},prev,f);
   if(first&&!S.weights.entries.length){S.weights.entries.push({date:todayStr(),kg:round(f.weightKg,1)});persist('weights',S.weights);}
-  if(first&&!activeQuests().length){S.quests.items=SUGGEST.slice(0,3).map(s=>Object.assign({id:uid(),streak:0,lastDone:null,created:Date.now()},s));persist('quests',S.quests);}
+  if(first){S.profile.stats={str:(f.assess.str-1)*5,vit:(f.assess.vit-1)*5,wis:(f.assess.wis-1)*5,dis:(f.assess.dis-1)*5,spi:(f.assess.spi-1)*5};S.profile.arc={start:todayStr(),n:1,ms:[],done:0};S.profile.lastSeen=todayStr();}
+  if(first&&!activeQuests().length){
+    const byStat={str:'50 push-ups',vit:'Stretch 10 minutes',wis:'Read 20 minutes',dis:'Tidy the room',spi:'10,000 steps'};
+    const names=['Japanese practice'];Object.entries(f.assess).sort((a,b)=>a[1]-b[1]).forEach(([k,v])=>{if(v<=2&&names.length<4)names.push(byStat[k]);});
+    ['50 push-ups','Read 20 minutes'].forEach(nm=>{if(names.length<3&&!names.includes(nm))names.push(nm);});
+    S.quests.items=names.map(nm=>SUGGEST.find(s=>s.name===nm)).filter(Boolean).map(s=>Object.assign({id:uid(),streak:0,lastDone:null,created:Date.now()},s));persist('quests',S.quests);}
   persist('profile',S.profile);editing=false;
   const cap=captain();say(cap,first?fill("Welcome aboard, {name}! Your first orders are on the board.",{name:rookieName()}):'Log updated. Back to work!');
   render();toast(first?'Welcome aboard!':'Saved');
 });
 $('cancelProfile').addEventListener('click',()=>{editing=false;avatarDraft=null;render();});
 $('levelup').addEventListener('click',hideLevelUp);
+$('arcCard').addEventListener('click',e=>{if(e.target.closest('#nextArc'))startNextArc();});
 $('emblem').addEventListener('click',()=>{const keys=Object.keys(ACTS).filter(k=>k!=='idle');const cur=currentAct();const i=keys.indexOf(cur);setAct(keys[(i+1)%keys.length],12000);powAvatar();renderBanner();});
 $('btnSettings').addEventListener('click',()=>{if(!S.profile)return;editing=true;fillForm(S.profile);$('backupBox').value='';$('backupNote').textContent='';render();window.scrollTo(0,0);});
 $('prevDay').addEventListener('click',()=>{S.ui.date=addDays(S.ui.date,-1);S.ui.flash=null;fetchDay(S.ui.date).then(render);render();});
@@ -1563,7 +1661,7 @@ $('questList').addEventListener('click',e=>{
 $('questForm').addEventListener('submit',e=>{e.preventDefault();addQuest({name:$('qName').value,cat:$('qCat').value,target:$('qTarget').value,unit:$('qUnit').value,xp:$('qXp').value});$('qName').value='';$('qTarget').value='';$('qUnit').value='';toast('Quest added');});
 $('questSuggest').addEventListener('click',e=>{const b=e.target.closest('[data-suggest]');if(!b)return;const have=new Set(activeQuests().map(q=>q.name.toLowerCase()));const s=SUGGEST.filter(x=>!have.has(x.name.toLowerCase()))[+b.dataset.suggest];if(s)addQuest(s);});
 $('mentorList').addEventListener('click',e=>{const b=e.target.closest('[data-del-quest]');if(!b)return;const q=activeQuests().find(x=>x.id===b.dataset.delQuest);if(!q)return;q.archived=true;persist('quests',S.quests);render();});
-function addMeal(name,p,c,f,items){const d=day();const e={id:uid(),name,p:round(n(p),1),c:round(n(c),1),f:round(n(f),1),t:Date.now()};if(items&&items.length)e.items=items.map(i=>({name:i.name,p:i.p,c:i.c,f:i.f}));d.meals.push(e);addXp(XP.meal);persist('day_'+d.date,d);S.ui.flash=null;setAct('eat',8000);checkAwards(d.date);render();}
+function addMeal(name,p,c,f,items){const d=day();const e={id:uid(),name,p:round(n(p),1),c:round(n(c),1),f:round(n(f),1),t:Date.now()};if(items&&items.length)e.items=items.map(i=>({name:i.name,p:i.p,c:i.c,f:i.f}));d.meals.push(e);addXp(XP.meal);addStat('vit',1);persist('day_'+d.date,d);S.ui.flash=null;setAct('eat',8000);checkAwards(d.date);render();}
 function readFoodForm(){return {name:$('fName').value.trim().slice(0,60),p:n($('fP').value),c:n($('fC').value),f:n($('fF').value)};}
 function clearFoodForm(){['fName','fP','fC','fF'].forEach(i=>$(i).value='');foodPick=null;$('foodPick').hidden=true;closeDrop();}
 $('foodForm').addEventListener('submit',e=>{e.preventDefault();const dropOpen=!$('foodDrop').hidden;if(dropOpen){const rows=[...document.querySelectorAll('#foodDrop .drow')];const r=rows[dropIdx>=0?dropIdx:0];if(r){r.click();return;}}const fm=readFoodForm();if(!fm.name)return;if(!(fm.p||fm.c||fm.f)){$('foodNote').textContent='Pick a food from the list, or type its protein, carbs and fat.';$('fP').focus();return;}addMeal(fm.name,fm.p,fm.c,fm.f);clearFoodForm();$('fName').focus();});
@@ -1652,11 +1750,11 @@ function logSavedMeal(m){addMeal(m.name,m.p,m.c,m.f,m.items);toast('Logged '+m.n
 $('favChips').addEventListener('click',e=>{const sb=e.target.closest('[data-saved]');if(sb){const m=(S.meals.items||[]).find(x=>x.id===sb.dataset.saved);if(m)logSavedMeal(m);return;}const b=e.target.closest('[data-fav]');if(!b)return;const f=favorites('meals').find(x=>x.key===b.dataset.fav);if(f)addMeal(f.name,f.p,f.c,f.f);});
 $('mealList').addEventListener('click',e=>{const b=e.target.closest('[data-del-meal]');if(!b)return;const d=day();d.meals=d.meals.filter(m=>m.id!==b.dataset.delMeal);persist('day_'+d.date,d);recomputeStreak();render();});
 $('cups').addEventListener('click',e=>{const b=e.target.closest('[data-cup]');if(!b)return;const d=day(),k=parseInt(b.dataset.cup,10);d.water=d.water===k?k-1:k;if(d.water>=CUPS&&!d.awards.water){const m=mentorFor('health',Date.now(),'water');say(m,m.water,'rest');}persist('day_'+d.date,d);checkAwards(d.date);render();});
-function addWork(name,sets,reps,weight){const d=day();sets=Math.max(1,Math.round(n(sets,1)));d.workouts.push({id:uid(),name,sets,reps:Math.max(1,Math.round(n(reps,1))),weight:round(n(weight),1),t:Date.now()});addXp(XP.set*sets);persist('day_'+d.date,d);const m=mentorFor('strength',Date.now(),'workout');say(m,m.workout,'lift');powAvatar();checkAwards(d.date);render();toast('+'+(XP.set*sets)+' XP  '+name);}
+function addWork(name,sets,reps,weight){const d=day();sets=Math.max(1,Math.round(n(sets,1)));d.workouts.push({id:uid(),name,sets,reps:Math.max(1,Math.round(n(reps,1))),weight:round(n(weight),1),t:Date.now()});addXp(XP.set*sets);addStat('str',Math.min(6,sets));persist('day_'+d.date,d);const m=mentorFor('strength',Date.now(),'workout');say(m,m.workout,'lift');powAvatar();checkAwards(d.date);render();toast('+'+(XP.set*sets)+' XP  '+name);}
 $('workForm').addEventListener('submit',e=>{e.preventDefault();const nm=$('wName').value.trim();if(!nm)return;addWork(nm,$('wSets').value,$('wReps').value,$('wLoad').value);$('wName').value='';$('wLoad').value='';$('wName').focus();});
 $('workChips').addEventListener('click',e=>{const b=e.target.closest('[data-wfav]');if(!b)return;const f=favorites('workouts').find(x=>x.key===b.dataset.wfav);if(f)addWork(f.name,f.sets,f.reps,f.weight);});
 $('workList').addEventListener('click',e=>{const b=e.target.closest('[data-del-work]');if(!b)return;const d=day();d.workouts=d.workouts.filter(w=>w.id!==b.dataset.delWork);persist('day_'+d.date,d);render();});
-$('saveBw').addEventListener('click',()=>{const v=n($('bw').value);if(!v)return;const imp=S.profile.units==='imperial',kg=round(imp?v/2.20462:v,2);S.weights.entries=S.weights.entries.filter(e=>e.date!==S.ui.date);S.weights.entries.push({date:S.ui.date,kg});S.weights.entries=S.weights.entries.slice(-400);if(S.ui.date===todayStr()){S.profile.weightKg=kg;persist('profile',S.profile);}persist('weights',S.weights);addXp(XP.weigh);const m=mentorFor('health',Date.now(),'weigh');say(m,m.weigh);$('bw').value='';render();toast('+'+XP.weigh+' XP  Weigh-in recorded');});
+$('saveBw').addEventListener('click',()=>{const v=n($('bw').value);if(!v)return;const imp=S.profile.units==='imperial',kg=round(imp?v/2.20462:v,2);S.weights.entries=S.weights.entries.filter(e=>e.date!==S.ui.date);S.weights.entries.push({date:S.ui.date,kg});S.weights.entries=S.weights.entries.slice(-400);if(S.ui.date===todayStr()){S.profile.weightKg=kg;persist('profile',S.profile);}persist('weights',S.weights);addXp(XP.weigh);addStat('vit',1);const m=mentorFor('health',Date.now(),'weigh');say(m,m.weigh);$('bw').value='';render();toast('+'+XP.weigh+' XP  Weigh-in recorded');});
 
 // Backup
 function backupText(){return JSON.stringify(Object.assign({app:'herotracker',v:1,exported:new Date().toISOString()},snapshot()));}
@@ -1680,7 +1778,7 @@ function start(hot){
   loadLocal();
   if(hot&&hot.ui){S.ui.date=hot.ui.date||S.ui.date;S.ui.tab=hot.ui.tab||S.ui.tab;}
   if(S.ui.date>addDays(todayStr(),1))S.ui.date=todayStr();
-  if(S.profile)recomputeStreak();
+  if(S.profile){recomputeStreak();applyHardMode();checkArc();}
   render();
   initCloud();
   if(S.profile)loadFoods();
