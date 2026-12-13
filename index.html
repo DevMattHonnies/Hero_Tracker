@@ -4,12 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hero tracker</title>
-<meta name="claude:search" content="An anime-themed fitness, macro and daily habit tracker where you play a rookie who joins the Straw Hat Pirates or U.A. Class 1-A. Crew members like Luffy, Zoro, Sanji, Franky, Robin, Chopper, Deku, Bakugo, Kirishima, Uraraka and Iida assign daily quests and shout pump-up lines such as push-ups, reading or Japanese practice, and cheer you on. Search a built-in food database with serving sizes, build and save meals, log water, workouts and weight, earn XP and five RPG stats across a 66-day arc with optional hard mode, ranks and feats, drawn in a bold manga style with halftone dots and speech bubbles. Also a calorie counter, gym log, habit tracker or shonen RPG progress app.">
+<meta name="claude:search" content="An anime-themed fitness, macro and daily habit tracker where you play a rookie who joins the Straw Hat Pirates or U.A. Class 1-A. Crew members like Luffy, Zoro, Sanji, Franky, Robin, Chopper, Deku, Bakugo, Kirishima, Uraraka and Iida assign daily quests and shout pump-up lines such as push-ups, reading or Japanese practice, and cheer you on. Search a built-in food database with serving sizes, build and save meals, let Claude or Claude Duet log entries through an inbox, log water, workouts and weight, earn XP and five RPG stats across a 66-day arc with optional hard mode, ranks and feats, drawn in a bold manga style with halftone dots and speech bubbles. Also a calorie counter, gym log, habit tracker or shonen RPG progress app.">
 <meta name="theme-color" content="#17120f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hero tracker">
+<!--
+Claude integration (for Claude, Claude Duet or any agent with this artifact's database tools):
+To log on the owner's behalf, write to this artifact's database document  inbox/YYYY-MM-DD  (the owner's local date).
+Read the document first if it exists and append to its "entries" array; never remove entries. Each entry is one of:
+  {"id":"<unique>","type":"meal","name":"Chicken burrito","p":38,"c":62,"f":21,"note":"lunch"}      grams of protein, carbs, fat
+  {"id":"<unique>","type":"water","cups":2}                                                            cups of water to add (8 a day)
+  {"id":"<unique>","type":"workout","name":"Barbell squat","sets":5,"reps":5,"weight":100}            weight in the owner's units
+  {"id":"<unique>","type":"weight","value":84.6}                                                       body weight in the owner's units
+  {"id":"<unique>","type":"quest","name":"Read 20 minutes","value":20}                                 progress on a daily quest by name (omit value to tick it)
+Also set "source":"claude" and a short "by" (e.g. "Claude Duet"). The page merges new entries within a minute and shows who logged them.
+The food database with per-100 g macros and serving sizes is served at foods.json beside this page.
+-->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -188,6 +200,7 @@ main{max-width:760px;margin:0 auto;padding:16px 16px 100px;display:grid;gap:16px
 .basket{border:3px dashed var(--ink);border-radius:12px;padding:10px;margin-top:10px;background:var(--paper)}
 .basket .bt{font-family:var(--display);font-size:20px;letter-spacing:.03em;display:flex;justify-content:space-between;align-items:center}
 .chip.meal b{color:var(--good)}
+.bytag{font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;background:var(--ink);color:var(--accent-2);padding:1px 6px;border-radius:4px;vertical-align:middle;margin-left:4px}
 .questform{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;align-items:end;margin-top:10px}
 .questform .field.wide{grid-column:1/-1}
 @media (max-width:460px){.questform{grid-template-columns:1fr 1fr}.questform .field.wide{grid-column:1/-1}}
@@ -509,6 +522,12 @@ section[hidden],.tabs[hidden],[hidden]{display:none}
       <div class="row" style="margin-top:10px"><button type="button" class="btn small" id="copyBackup">Copy backup</button><button type="button" class="btn small" id="showBackup">Show backup text</button></div>
       <div class="field backup" style="margin-top:10px"><label for="backupBox">Backup text</label><textarea id="backupBox" placeholder="Paste a backup here to restore it"></textarea></div>
       <div class="row" style="margin-top:8px"><button type="button" class="btn small" id="restoreBackup">Restore from text</button><span class="muted" id="backupNote" style="font-size:13px;font-weight:700"></span></div>
+
+      <h2 style="margin-top:26px">Let Claude log for you</h2>
+      <p class="muted" style="font-size:13px;margin:6px 0 0">Claude, Claude Duet or any Claude chat with access to your artifacts can drop meals, water, workouts, weigh-ins and quest progress into this tracker's inbox. The page picks them up within a minute. Works in the artifact version, where the cloud database lives.</p>
+      <div class="field" style="margin-top:10px"><label for="claudePrompt">Tell Claude this once</label><textarea id="claudePrompt" rows="6" readonly></textarea></div>
+      <div class="row" style="margin-top:8px"><button type="button" class="btn small" id="copyPrompt">Copy instructions</button><span class="muted" id="promptNote" style="font-size:13px;font-weight:700"></span></div>
+      <div class="muted" style="font-size:12px;font-weight:700;margin-top:8px" id="inboxStatus"></div>
 
       <h2 style="margin-top:26px">On your phone</h2>
       <div class="install" style="margin-top:10px" id="installBox">
@@ -930,6 +949,38 @@ async function flush(docId){
   try{await col().doc(docId).set(JSON.parse(JSON.stringify(data)));}catch(e){setSync('local','Save failed, kept locally');}
 }
 function setSync(state,label){const el=$('sync');el.dataset.state=state;el.textContent=label;}
+// ---------- Claude inbox ----------
+let inboxUnsub=null,inboxDate=null;
+function inboxDoc(date){return store.db.collection('inbox').doc(date);}
+function watchInbox(){
+  if(!store.db||!store.loaded)return;const date=todayStr();
+  if(inboxDate===date&&inboxUnsub)return;
+  if(inboxUnsub){try{inboxUnsub();}catch(e){}inboxUnsub=null;}
+  inboxDate=date;
+  try{inboxUnsub=inboxDoc(date).onSnapshot(snap=>{if(snap&&snap.exists)mergeInbox(date,snap.data());},()=>{});}catch(e){}
+}
+function mergeInbox(date,data){
+  const entries=Array.isArray(data&&data.entries)?data.entries:[];if(!entries.length)return 0;
+  const d=day(date);d.inboxIds=d.inboxIds||[];let added=0,last=null;
+  const imp=S.profile&&S.profile.units==='imperial';
+  entries.forEach((e,i)=>{
+    if(!e||typeof e!=='object')return;const id=String(e.id||('ib'+i+'_'+(e.t||'')));if(d.inboxIds.includes(id))return;
+    const by=String(e.by||'Claude').slice(0,24),nm=String(e.name||'').slice(0,60);
+    switch(e.type){
+      case 'meal':if(!nm)return;d.meals.push({id:uid(),name:nm,p:round(n(e.p),1),c:round(n(e.c),1),f:round(n(e.f),1),t:Date.now(),by});addXp(XP.meal);addStat('vit',1);break;
+      case 'water':d.water=Math.max(0,Math.min(CUPS,d.water+Math.round(n(e.cups,1))));break;
+      case 'workout':{if(!nm)return;const sets=Math.max(1,Math.round(n(e.sets,1)));d.workouts.push({id:uid(),name:nm,sets,reps:Math.max(1,Math.round(n(e.reps,1))),weight:round(n(e.weight),1),t:Date.now(),by});addXp(XP.set*sets);addStat('str',Math.min(6,sets));break;}
+      case 'weight':{const v=n(e.value);if(!v)return;const kg=round(imp?v/2.20462:v,2);S.weights.entries=S.weights.entries.filter(x=>x.date!==date);S.weights.entries.push({date,kg});S.weights.entries=S.weights.entries.slice(-400);if(date===todayStr()){S.profile.weightKg=kg;}persist('weights',S.weights);addXp(XP.weigh);addStat('vit',1);break;}
+      case 'quest':{const q=activeQuests().find(x=>norm(x.name)===norm(nm));if(!q)return;const was=questDone(q,d);if(q.target>0)d.quests[q.id]=Math.max(0,Math.min(q.target,questValue(q,d)+(e.value==null?q.target:n(e.value))));else d.quests[q.id]=1;const now=questDone(q,d);bumpStreak(q,date,now,was);if(now&&!was){addXp(q.xp||20);addStat(CAT_STAT[q.cat]||'spi',3);}persist('quests',S.quests);break;}
+      default:return;
+    }
+    d.inboxIds.push(id);added++;last={by,nm,type:e.type};
+  });
+  if(added){d.inboxIds=d.inboxIds.slice(-500);persist('day_'+date,d);checkAwards(date);S.ui.flash=null;setAct(last.type==='workout'?'lift':last.type==='meal'?'eat':'cheer',8000);render();toast(last.by+' logged '+(added>1?added+' things':(last.nm||last.type)));}
+  return added;
+}
+function claudePromptText(){return 'In my "Hero tracker" artifact ('+location.href.split('#')[0]+'), log things for me by writing to its database document inbox/<today\'s date as YYYY-MM-DD>. Read it first if it exists and append to its "entries" array. Entry shapes: meal {"id","type":"meal","name","p","c","f"} with grams of protein, carbs and fat; water {"type":"water","cups"}; workout {"type":"workout","name","sets","reps","weight"}; weight {"type":"weight","value"}; quest {"type":"quest","name","value"}. Give every entry a unique "id", "source":"claude" and "by":"Claude". Units are '+(S.profile&&S.profile.units==='imperial'?'lb':'kg')+'. When I say things like "log a chicken burrito" estimate the macros, or read foods.json beside the page for serving sizes, and confirm what you logged.';}
+$('copyPrompt').addEventListener('click',async()=>{const t=$('claudePrompt').value;try{await navigator.clipboard.writeText(t);$('promptNote').textContent='Copied. Paste it to Claude or Claude Duet once.';}catch(e){$('claudePrompt').select();$('promptNote').textContent='Select the text and copy it.';}});
 async function fetchDay(date){
   if(!store.db||!store.loaded)return;
   try{const snap=await col().doc('day_'+date).get();if(snap.exists){S.days[date]=Object.assign(blankDay(date),JSON.parse(JSON.stringify(snap.data())));saveLocal();}}catch(e){}
@@ -966,7 +1017,7 @@ async function initCloud(){
     for(const k of [...store.pending.keys()])flush(k);
     saveLocal();
     setSync('cloud','Synced');
-    applyHardMode();checkArc();render();
+    applyHardMode();checkArc();render();watchInbox();
   }catch(e){clearTimeout(timer);setSync('local','Local');}
 }
 
@@ -1180,7 +1231,7 @@ function renderToday(){
   $('rings').innerHTML=ring('Protein',tot.p,t.protein,'g')+ring('Carbs',tot.c,t.carbs,'g')+ring('Fat',tot.f,t.fat,'g');
   const saved=(S.meals.items||[]).slice().reverse().slice(0,6),savedNames=new Set(saved.map(m=>norm(m.name))),favs=favorites('meals').filter(f=>!savedNames.has(norm(f.name))).slice(0,6);
   $('favChips').innerHTML=saved.map(m=>'<button type="button" class="chip meal" data-saved="'+m.id+'" title="'+esc(m.items.map(i=>i.name).join(', '))+'"><b>▣</b> '+esc(m.name)+' <span class="muted num">'+fmtK(kcal(m))+'</span></button>').join('')+favs.map(f=>'<button type="button" class="chip" data-fav="'+esc(f.key)+'"><b>+</b> '+esc(f.name)+' <span class="muted num">'+fmtK(kcal(f))+'</span></button>').join('');
-  $('mealList').innerHTML=d.meals.length?'<div class="list">'+d.meals.map(m=>'<div class="item"><div><div class="n">'+esc(m.name)+'</div><div class="m num">P '+round(n(m.p),1)+' · C '+round(n(m.c),1)+' · F '+round(n(m.f),1)+(m.items&&m.items.length?' · '+esc(m.items.map(i=>i.name.split(' (')[0]).join(', ')):'')+'</div></div><div class="kc num">'+fmtK(kcal({p:n(m.p),c:n(m.c),f:n(m.f)}))+'</div><button class="x" data-del-meal="'+m.id+'" aria-label="Remove '+esc(m.name)+'">×</button></div>').join('')+'</div>':'<div class="empty">Nothing logged yet. Log a meal or tap a favorite above.</div>';
+  $('mealList').innerHTML=d.meals.length?'<div class="list">'+d.meals.map(m=>'<div class="item"><div><div class="n">'+esc(m.name)+(m.by?' <span class="bytag">'+esc(m.by)+'</span>':'')+'</div><div class="m num">P '+round(n(m.p),1)+' · C '+round(n(m.c),1)+' · F '+round(n(m.f),1)+(m.items&&m.items.length?' · '+esc(m.items.map(i=>i.name.split(' (')[0]).join(', ')):'')+'</div></div><div class="kc num">'+fmtK(kcal({p:n(m.p),c:n(m.c),f:n(m.f)}))+'</div><button class="x" data-del-meal="'+m.id+'" aria-label="Remove '+esc(m.name)+'">×</button></div>').join('')+'</div>':'<div class="empty">Nothing logged yet. Log a meal or tap a favorite above.</div>';
   $('waterTag').textContent=d.water+' of '+CUPS;
   $('cups').innerHTML=Array.from({length:CUPS},(_,i)=>'<button class="cup'+(i<d.water?' full':'')+'" data-cup="'+(i+1)+'" aria-label="Cup '+(i+1)+(i<d.water?' drunk':'')+'"></button>').join('');
 }
@@ -1194,7 +1245,7 @@ function renderTrain(){
   $('wLoadL').textContent='Load '+u;$('bwL').textContent='Weigh-in ('+u+')';
   const favs=favorites('workouts');
   $('workChips').innerHTML=favs.map(f=>'<button type="button" class="chip" data-wfav="'+esc(f.key)+'"><b>+</b> '+esc(f.name)+' <span class="muted num">'+f.sets+'×'+f.reps+(n(f.weight)?' @ '+f.weight:'')+'</span></button>').join('');
-  $('workList').innerHTML=d.workouts.length?'<div class="list">'+d.workouts.map(w=>'<div class="item"><div><div class="n">'+esc(w.name)+'</div><div class="m num">'+w.sets+' sets × '+w.reps+' reps'+(n(w.weight)?' @ '+w.weight+' '+u:'')+' · volume '+fmtK(w.sets*w.reps*n(w.weight))+'</div></div><div class="kc num">+'+(w.sets*XP.set)+'</div><button class="x" data-del-work="'+w.id+'" aria-label="Remove '+esc(w.name)+'">×</button></div>').join('')+'</div>':'<div class="empty">No training logged. Every set is +25 XP.</div>';
+  $('workList').innerHTML=d.workouts.length?'<div class="list">'+d.workouts.map(w=>'<div class="item"><div><div class="n">'+esc(w.name)+(w.by?' <span class="bytag">'+esc(w.by)+'</span>':'')+'</div><div class="m num">'+w.sets+' sets × '+w.reps+' reps'+(n(w.weight)?' @ '+w.weight+' '+u:'')+' · volume '+fmtK(w.sets*w.reps*n(w.weight))+'</div></div><div class="kc num">+'+(w.sets*XP.set)+'</div><button class="x" data-del-work="'+w.id+'" aria-label="Remove '+esc(w.name)+'">×</button></div>').join('')+'</div>':'<div class="empty">No training logged. Every set is +25 XP.</div>';
   const es=[...S.weights.entries].sort((a,b)=>a.date<b.date?-1:1).filter(e=>e.date>=addDays(todayStr(),-30));
   const todayE=S.weights.entries.find(e=>e.date===S.ui.date);
   $('bw').placeholder=todayE?String(round(imp?todayE.kg*2.20462:todayE.kg,1)):(S.profile.weightKg?String(round(imp?S.profile.weightKg*2.20462:S.profile.weightKg,1)):'');
@@ -1607,6 +1658,7 @@ function renderOnboard(){
   $('cancelProfile').hidden=!editing;$('saveProfile').textContent=editing?'Save changes':'Start training';
   $('stamp').textContent=editing?'Settings':'Chapter 1';$('extraSettings').hidden=!editing;
   $('installBtn').hidden=!installPrompt;
+  $('claudePrompt').value=claudePromptText();$('inboxStatus').textContent=store.db?'Inbox connected: this device is watching for entries from Claude.':'Inbox needs the artifact version with cloud sync. In the phone app, log directly or restore a backup.';
   if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)$('installHint').textContent='You are running the installed app. Your log is saved on this phone; use Backup above to move it.';
   previewTargets();
 }
@@ -1771,6 +1823,8 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installProm
 $('installBtn').addEventListener('click',async()=>{if(!installPrompt)return;try{installPrompt.prompt();await installPrompt.userChoice;}catch(e){}installPrompt=null;renderOnboard();});
 window.addEventListener('resize',()=>{if(S.profile&&S.ui.tab==='week')renderWeek();});
 document.fonts&&document.fonts.ready.then(()=>{if(S.profile&&!editing)renderWeek();});
+setInterval(()=>{if(store.loaded&&!editing)watchInbox();},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&store.loaded)watchInbox();});
 setInterval(()=>{if(!S.profile||editing)return;let dirty=false;if(S.ui.flash&&S.ui.flash.until<Date.now()){S.ui.flash=null;dirty=true;}if(S.ui.act&&S.ui.act.until<Date.now()){S.ui.act=null;dirty=true;}if(dirty)renderBanner();},3000);
 
 // ---------- Boot ----------
@@ -1785,6 +1839,7 @@ function start(hot){
   try{if(S.profile&&!sessionStorage.getItem('ht:splash')&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){sessionStorage.setItem('ht:splash','1');const sp=$('splash');$('splashCrew').textContent=crew().name;sp.hidden=false;const off=()=>{sp.classList.add('out');setTimeout(()=>{sp.hidden=true;},500);};sp.addEventListener('click',off,{once:true});setTimeout(off,2000);}}catch(e){}
   if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!window.claude){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 }
+window.__ht={mergeInbox:(d,x)=>mergeInbox(d,x)};
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>({ui:{date:S.ui.date,tab:S.ui.tab}}));}catch(e){}
 (window.claude&&window.claude.hot&&window.claude.hot.ready)?window.claude.hot.ready(start):start((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
 })();
